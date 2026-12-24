@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="aurora">
+<html lang="en" data-theme="neon">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0b2e33">
+  <meta name="theme-color" content="#140630">
   <title>Jingle Beat — Noel &amp; Co.</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -33,10 +33,10 @@
 
         <div class="title-top-actions">
           <div class="theme-switcher" role="group" aria-label="Theme">
-            <button type="button" class="theme-swatch selected" data-theme="aurora" title="Aurora" aria-label="Aurora theme"></button>
-            <button type="button" class="theme-swatch" data-theme="spruce" title="Spruce" aria-label="Spruce theme"></button>
-            <button type="button" class="theme-swatch" data-theme="ivory" title="Ivory" aria-label="Ivory light theme"></button>
-            <button type="button" class="theme-swatch" data-theme="jaipur" title="Jaipur" aria-label="Jaipur theme"></button>
+            <button type="button" class="theme-swatch selected" data-theme="neon" title="Cyber Neon" aria-label="Cyber Neon theme"></button>
+            <button type="button" class="theme-swatch" data-theme="candy" title="Candy Pop" aria-label="Candy Pop theme"></button>
+            <button type="button" class="theme-swatch" data-theme="sunrise" title="Golden Sunset" aria-label="Golden Sunset theme"></button>
+            <button type="button" class="theme-swatch" data-theme="royal" title="Festive Gold" aria-label="Festive Gold theme"></button>
           </div>
           <button type="button" id="btn-open-board" class="top-text-btn">Scores</button>
         </div>
@@ -145,6 +145,11 @@
         <div class="hud-stat">
           <span class="hud-label">Score</span>
           <span id="hud-score" class="hud-value">0</span>
+          <div id="hud-lives" class="hud-lives" role="img" aria-label="3 lives left">
+            <svg class="life-heart" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+            <svg class="life-heart" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+            <svg class="life-heart" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+          </div>
         </div>
 
         <div class="hud-center">
