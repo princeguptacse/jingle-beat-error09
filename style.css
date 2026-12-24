@@ -1,93 +1,92 @@
-/* Jingle Beat — Noel & Co.
-   Layout, theme tokens, and responsive UI */
+
 
 :root,
-html[data-theme="aurora"] {
-  --bg-page: #07262d;
-  --bg-panel: #0b2e35;
-  --bg-panel-2: #123e47;
-  --bg-sunk: #061d22;
-  --bg-overlay: rgba(4, 18, 22, 0.74);
-  --border: rgba(226, 245, 247, 0.14);
-  --border-strong: rgba(226, 245, 247, 0.28);
-  --text: #f4fbfc;
-  --text-muted: #b8d8dc;
-  --text-dim: #84adb3;
-  --accent: #f3c864;
-  --cta: #d94a4e;
-  --cta-deep: #9e272b;
-  --cta-text: #fff9f5;
-  --good: #5ed4cf;
-  --shadow: rgba(2, 12, 15, 0.44);
-  --hud-ink: #f8fdff;
-  --hud-shadow: 0 2px 10px rgba(0, 14, 18, 0.55);
-  --logo-bg: #08272e;
-}
-
-html[data-theme="spruce"] {
-  --bg-page: #081c17;
-  --bg-panel: #0e2821;
-  --bg-panel-2: #16382f;
-  --bg-sunk: #061611;
-  --bg-overlay: rgba(3, 12, 9, 0.76);
-  --border: rgba(244, 238, 224, 0.14);
-  --border-strong: rgba(244, 238, 224, 0.27);
-  --text: #f7f1e3;
-  --text-muted: #cfc5af;
-  --text-dim: #978f7c;
-  --accent: #e5be6f;
-  --cta: #cf3646;
-  --cta-deep: #941e2c;
-  --cta-text: #fffaf3;
-  --good: #66d1a4;
-  --shadow: rgba(0, 0, 0, 0.48);
-  --hud-ink: #fbf6eb;
-  --hud-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
-  --logo-bg: #0b221c;
-}
-
-html[data-theme="ivory"] {
-  --bg-page: #ebe7de;
-  --bg-panel: #ffffff;
-  --bg-panel-2: #f2ede2;
-  --bg-sunk: #e6e1d6;
-  --bg-overlay: rgba(24, 23, 20, 0.46);
-  --border: rgba(24, 23, 20, 0.13);
-  --border-strong: rgba(24, 23, 20, 0.26);
-  --text: #1c1b18;
-  --text-muted: #504b42;
-  --text-dim: #736d61;
-  --accent: #8f6517;
-  --cta: #be2637;
-  --cta-deep: #871623;
+html[data-theme="neon"] {
+  --bg-page: #12062b;
+  --bg-panel: #1b0c3d;
+  --bg-panel-2: #281259;
+  --bg-sunk: #0d0420;
+  --bg-overlay: rgba(10, 3, 24, 0.74);
+  --border: rgba(110, 240, 255, 0.22);
+  --border-strong: rgba(255, 92, 184, 0.48);
+  --text: #f7f4ff;
+  --text-muted: #c9bff2;
+  --text-dim: #9788cc;
+  --accent: #ffe45e;
+  --cta: #ff2e93;
+  --cta-deep: #b51261;
   --cta-text: #ffffff;
-  --good: #0f7664;
-  --shadow: rgba(24, 23, 20, 0.14);
-  --hud-ink: #1c1b18;
-  --hud-shadow: 0 1px 6px rgba(255, 255, 255, 0.65);
-  --logo-bg: #1c1b18;
+  --good: #2ff3e0;
+  --shadow: rgba(5, 1, 16, 0.54);
+  --hud-ink: #ffffff;
+  --hud-shadow: 0 2px 14px rgba(255, 46, 147, 0.48);
+  --logo-bg: #1e0a45;
 }
 
-html[data-theme="jaipur"] {
-  --bg-page: #1d0918;
-  --bg-panel: #2b0f24;
-  --bg-panel-2: #3b1632;
-  --bg-sunk: #150612;
-  --bg-overlay: rgba(14, 4, 11, 0.78);
-  --border: rgba(255, 234, 212, 0.14);
-  --border-strong: rgba(255, 234, 212, 0.28);
-  --text: #fff3e6;
-  --text-muted: #ddc2cd;
-  --text-dim: #a88896;
-  --accent: #f1b33c;
-  --cta: #dc3a57;
-  --cta-deep: #9d1e37;
+html[data-theme="candy"] {
+  --bg-page: #2d0b3e;
+  --bg-panel: #3e1252;
+  --bg-panel-2: #551b6e;
+  --bg-sunk: #220730;
+  --bg-overlay: rgba(24, 5, 34, 0.72);
+  --border: rgba(255, 175, 224, 0.26);
+  --border-strong: rgba(255, 212, 102, 0.48);
+  --text: #fff5fc;
+  --text-muted: #f2c4e6;
+  --text-dim: #c68eb8;
+  --accent: #ffd466;
+  --cta: #ff5ca8;
+  --cta-deep: #bd286f;
+  --cta-text: #ffffff;
+  --good: #5ef2c8;
+  --shadow: rgba(22, 4, 30, 0.52);
+  --hud-ink: #fff8fd;
+  --hud-shadow: 0 2px 14px rgba(255, 92, 168, 0.45);
+  --logo-bg: #46125c;
+}
+
+html[data-theme="sunrise"] {
+  --bg-page: #2e1135;
+  --bg-panel: #42183f;
+  --bg-panel-2: #59234a;
+  --bg-sunk: #220b27;
+  --bg-overlay: rgba(24, 8, 28, 0.7);
+  --border: rgba(255, 210, 150, 0.26);
+  --border-strong: rgba(255, 138, 92, 0.5);
+  --text: #fff7ed;
+  --text-muted: #f4ccb4;
+  --text-dim: #c99780;
+  --accent: #ffd166;
+  --cta: #ff595e;
+  --cta-deep: #b82930;
+  --cta-text: #fffdf8;
+  --good: #4ecdc4;
+  --shadow: rgba(22, 6, 20, 0.52);
+  --hud-ink: #fff9f2;
+  --hud-shadow: 0 2px 14px rgba(255, 98, 72, 0.48);
+  --logo-bg: #4d193d;
+}
+
+html[data-theme="royal"] {
+  --bg-page: #072823;
+  --bg-panel: #0c3b33;
+  --bg-panel-2: #125247;
+  --bg-sunk: #041b17;
+  --bg-overlay: rgba(4, 20, 17, 0.74);
+  --border: rgba(255, 214, 102, 0.24);
+  --border-strong: rgba(255, 214, 102, 0.52);
+  --text: #fff9eb;
+  --text-muted: #cbe6db;
+  --text-dim: #8bb5a6;
+  --accent: #ffd152;
+  --cta: #e63946;
+  --cta-deep: #9e1b27;
   --cta-text: #fffaf5;
-  --good: #45cca0;
-  --shadow: rgba(0, 0, 0, 0.52);
-  --hud-ink: #fff6ec;
-  --hud-shadow: 0 2px 10px rgba(14, 4, 11, 0.58);
-  --logo-bg: #260b1f;
+  --good: #52f0c0;
+  --shadow: rgba(2, 14, 12, 0.54);
+  --hud-ink: #fffaf0;
+  --hud-shadow: 0 2px 14px rgba(255, 209, 82, 0.42);
+  --logo-bg: #0c3b33;
 }
 
 :root {
@@ -189,10 +188,10 @@ html[data-theme="ivory"] .screen-title.active {
 html[data-theme="ivory"] .theme-swatch { border-color: rgba(28, 27, 24, 0.32); }
 .theme-swatch:hover { transform: scale(1.12); }
 .theme-swatch.selected { border-color: var(--hud-ink); transform: scale(1.16); }
-.theme-swatch[data-theme="aurora"] { background: #0f626c; }
-.theme-swatch[data-theme="spruce"] { background: #145040; }
-.theme-swatch[data-theme="ivory"] { background: #f2ede2; }
-.theme-swatch[data-theme="jaipur"] { background: #5a1c4b; }
+.theme-swatch[data-theme="neon"] { background: linear-gradient(135deg, #2ff3e0 0%, #7b2ff7 52%, #ff2e93 100%); }
+.theme-swatch[data-theme="candy"] { background: linear-gradient(135deg, #ffd466 0%, #ff5ca8 55%, #8c2776 100%); }
+.theme-swatch[data-theme="sunrise"] { background: linear-gradient(135deg, #ffd166 0%, #ff6b4a 55%, #6a1b4d 100%); }
+.theme-swatch[data-theme="royal"] { background: linear-gradient(135deg, #ffd152 0%, #0f8a6e 55%, #062823 100%); }
 
 .top-text-btn {
   appearance: none;
@@ -514,6 +513,21 @@ html[data-theme="ivory"] .top-progress { background: rgba(28, 27, 24, 0.14); }
 
 .hud-stat { display: flex; flex-direction: column; line-height: 1.08; text-shadow: var(--hud-shadow); }
 .hud-stat-right { align-items: flex-end; text-align: right; }
+.hud-lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  color: #ff5c67;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.35));
+}
+.life-heart {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.life-heart.lost {
+  opacity: 0.22;
+  transform: scale(0.78);
+}
 .hud-label {
   font-size: 0.68rem;
   font-weight: 600;
@@ -759,6 +773,14 @@ button:focus-visible, input:focus-visible, .track-btn:focus-visible { outline: 2
   font-weight: 800;
   color: var(--accent);
   line-height: 1;
+}
+.rank-stamp.is-out {
+  border-color: #ff5c67;
+}
+.rank-stamp.is-out .rank-letter {
+  color: #ff5c67;
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
 }
 .result-kicker { display: block; font-size: 0.78rem; color: var(--text-dim); margin-bottom: 3px; }
 .results-title {
