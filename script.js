@@ -1,80 +1,92 @@
-/* Jingle Beat — Noel & Co.
-   Rhythm runner logic, Web Audio synth, and 3D canvas renderer. */
 
 (function () {
   'use strict';
 
-  /* ========================================================================
-     1. Themes & Track Definitions
-     ======================================================================== */
-  const THEME_ORDER = ['aurora', 'spruce', 'ivory', 'jaipur'];
+ 
+  const THEME_ORDER = ['neon', 'candy', 'sunrise', 'royal'];
   const THEMES = {
-    aurora: {
-      skyTop: '#051c22', skyMid: '#0e474f', skyBot: '#082c32',
-      horizonGlow: 'rgba(120, 232, 224, 0.22)',
-      auroraColor: 'rgba(94, 212, 207, 0.14)',
-      moon: 'rgba(242, 251, 252, 0.88)',
-      ridgeFar: '#0b383f', ridgeNear: '#06242a', tree: '#041a1f',
-      gridLine: 'rgba(210, 244, 246, 0.16)',
-      gridBar: 'rgba(243, 200, 100, 0.2)',
-      star: 'rgba(235, 250, 252,',
-      orbCore: '#ffffff', orbMid: '#cbeff2', orbGlow: 'rgba(94, 212, 207, 0.82)',
+    neon: {
+      skyTop: '#0d0424', skyMid: '#2c0b5e', skyBot: '#0d1e4f',
+      horizonGlow: 'rgba(255, 46, 147, 0.34)',
+      auroraColor: 'rgba(47, 243, 224, 0.24)',
+      auroraColor2: 'rgba(255, 46, 147, 0.2)',
+      moon: 'rgba(255, 228, 94, 0.95)',
+      moonHalo: 'rgba(255, 46, 147, 0.28)',
+      ridgeFar: '#240b4e', ridgeNear: '#150631', tree: '#0c031e',
+      runwayBg: 'rgba(18, 6, 44, 0.56)',
+      railGlow: 'rgba(47, 243, 224, 0.55)',
+      gridLine: 'rgba(110, 240, 255, 0.26)',
+      gridBar: 'rgba(255, 46, 147, 0.36)',
+      star: 'rgba(230, 245, 255,',
+      orbCore: '#ffffff', orbMid: '#7cfbf0', orbGlow: 'rgba(47, 243, 224, 0.92)',
       tiles: [
-        { top: '#fae59e', face: '#e5b94d', side: '#9e7620', rim: '#fff7dc', glow: 'rgba(229, 185, 77, 0.48)' },
-        { top: '#f08b8d', face: '#d94a4e', side: '#8b2327', rim: '#ffd9da', glow: 'rgba(217, 74, 78, 0.44)' },
-        { top: '#f7fbfc', face: '#d9eaef', side: '#7d9fa9', rim: '#ffffff', glow: 'rgba(217, 234, 239, 0.44)' },
-        { top: '#9feae5', face: '#42b8b3', side: '#1e6e6c', rim: '#e0fbf9', glow: 'rgba(66, 184, 179, 0.46)' },
+        { top: '#fff28f', face: '#ffc82c', side: '#a67400', rim: '#fffce0', glow: 'rgba(255, 200, 44, 0.58)' },
+        { top: '#ff8bc4', face: '#ff2e93', side: '#990b50', rim: '#ffe0ef', glow: 'rgba(255, 46, 147, 0.56)' },
+        { top: '#b8ffff', face: '#2ff3e0', side: '#0b8c80', rim: '#ebffff', glow: 'rgba(47, 243, 224, 0.58)' },
+        { top: '#d2b0ff', face: '#9353ff', side: '#4b1a9e', rim: '#f2e6ff', glow: 'rgba(147, 83, 255, 0.56)' },
       ],
     },
-    spruce: {
-      skyTop: '#051510', skyMid: '#123c31', skyBot: '#071b16',
-      horizonGlow: 'rgba(229, 190, 111, 0.18)',
-      auroraColor: 'rgba(102, 209, 164, 0.12)',
-      moon: 'rgba(247, 241, 227, 0.88)',
-      ridgeFar: '#0d2e25', ridgeNear: '#07201a', tree: '#041410',
-      gridLine: 'rgba(244, 238, 224, 0.14)',
-      gridBar: 'rgba(229, 190, 111, 0.22)',
-      star: 'rgba(247, 241, 227,',
-      orbCore: '#fffdf7', orbMid: '#f4d996', orbGlow: 'rgba(229, 190, 111, 0.8)',
+    candy: {
+      skyTop: '#310945', skyMid: '#8a2378', skyBot: '#291254',
+      horizonGlow: 'rgba(255, 200, 110, 0.34)',
+      auroraColor: 'rgba(255, 112, 184, 0.26)',
+      auroraColor2: 'rgba(94, 242, 200, 0.18)',
+      moon: 'rgba(255, 232, 165, 0.96)',
+      moonHalo: 'rgba(255, 130, 192, 0.3)',
+      ridgeFar: '#541459', ridgeNear: '#360c42', tree: '#22062b',
+      runwayBg: 'rgba(44, 10, 58, 0.52)',
+      railGlow: 'rgba(255, 138, 198, 0.56)',
+      gridLine: 'rgba(255, 214, 240, 0.24)',
+      gridBar: 'rgba(255, 212, 102, 0.36)',
+      star: 'rgba(255, 240, 250,',
+      orbCore: '#fffdfd', orbMid: '#ffb8e0', orbGlow: 'rgba(255, 92, 168, 0.9)',
       tiles: [
-        { top: '#f6e1a2', face: '#dbb35f', side: '#8f6c27', rim: '#fff5da', glow: 'rgba(219, 179, 95, 0.44)' },
-        { top: '#ed8490', face: '#cf3646', side: '#7f1b26', rim: '#ffd4da', glow: 'rgba(207, 54, 70, 0.42)' },
-        { top: '#f9f5ec', face: '#e3dac8', side: '#948a78', rim: '#ffffff', glow: 'rgba(227, 218, 200, 0.38)' },
-        { top: '#94e2bf', face: '#38b382', side: '#19694a', rim: '#dcfaf0', glow: 'rgba(56, 179, 130, 0.42)' },
+        { top: '#ffeb99', face: '#ffc43d', side: '#a87000', rim: '#fff9df', glow: 'rgba(255, 196, 61, 0.54)' },
+        { top: '#ff96c7', face: '#ff4d9b', side: '#a31756', rim: '#ffe3f0', glow: 'rgba(255, 77, 155, 0.54)' },
+        { top: '#9effdf', face: '#3be3b2', side: '#0f8262', rim: '#e0fff5', glow: 'rgba(59, 227, 178, 0.54)' },
+        { top: '#ffffff', face: '#f5d7fa', side: '#996ea3', rim: '#ffffff', glow: 'rgba(245, 215, 250, 0.48)' },
       ],
     },
-    ivory: {
-      skyTop: '#d2dae0', skyMid: '#f1ede4', skyBot: '#dfd9cc',
-      horizonGlow: 'rgba(255, 255, 255, 0.55)',
-      auroraColor: 'rgba(143, 101, 23, 0.08)',
-      moon: 'rgba(255, 253, 247, 0.94)',
-      ridgeFar: '#c8c5bc', ridgeNear: '#b7b2a6', tree: '#8f897b',
-      gridLine: 'rgba(28, 27, 24, 0.14)',
-      gridBar: 'rgba(143, 101, 23, 0.24)',
-      star: 'rgba(255, 255, 255,',
-      orbCore: '#ffffff', orbMid: '#e8c474', orbGlow: 'rgba(143, 101, 23, 0.62)',
+    sunrise: {
+      skyTop: '#2a0f3b', skyMid: '#b83c59', skyBot: '#f59e56',
+      horizonGlow: 'rgba(255, 222, 128, 0.46)',
+      auroraColor: 'rgba(255, 168, 92, 0.26)',
+      auroraColor2: 'rgba(255, 92, 122, 0.2)',
+      moon: 'rgba(255, 244, 196, 0.98)',
+      moonHalo: 'rgba(255, 186, 86, 0.36)',
+      ridgeFar: '#6e2348', ridgeNear: '#3d1233', tree: '#260a22',
+      runwayBg: 'rgba(42, 12, 34, 0.54)',
+      railGlow: 'rgba(255, 209, 102, 0.6)',
+      gridLine: 'rgba(255, 232, 196, 0.26)',
+      gridBar: 'rgba(255, 209, 102, 0.42)',
+      star: 'rgba(255, 244, 220,',
+      orbCore: '#fffdf7', orbMid: '#ffe08a', orbGlow: 'rgba(255, 168, 66, 0.92)',
       tiles: [
-        { top: '#f0d68c', face: '#c99736', side: '#855f16', rim: '#fff4d1', glow: 'rgba(201, 151, 54, 0.36)' },
-        { top: '#e26b79', face: '#be2637', side: '#781420', rim: '#ffd3d8', glow: 'rgba(190, 38, 55, 0.34)' },
-        { top: '#43413b', face: '#262521', side: '#11100d', rim: '#757166', glow: 'rgba(38, 37, 33, 0.28)' },
-        { top: '#53bfae', face: '#0f7e6c', side: '#084c41', rim: '#c7f1ea', glow: 'rgba(15, 126, 108, 0.34)' },
+        { top: '#fff0a6', face: '#ffbe33', side: '#a36800', rim: '#fff9de', glow: 'rgba(255, 190, 51, 0.56)' },
+        { top: '#ff969a', face: '#ff4952', side: '#9c1922', rim: '#ffe2e3', glow: 'rgba(255, 73, 82, 0.54)' },
+        { top: '#94f5ea', face: '#22c7b8', side: '#0b7067', rim: '#e0fffb', glow: 'rgba(34, 199, 184, 0.54)' },
+        { top: '#ffffff', face: '#ffe5cc', side: '#a87d5e', rim: '#ffffff', glow: 'rgba(255, 229, 204, 0.48)' },
       ],
     },
-    jaipur: {
-      skyTop: '#160512', skyMid: '#431637', skyBot: '#1c0817',
-      horizonGlow: 'rgba(241, 179, 60, 0.24)',
-      auroraColor: 'rgba(220, 58, 87, 0.14)',
-      moon: 'rgba(255, 236, 200, 0.9)',
-      ridgeFar: '#32102a', ridgeNear: '#220a1c', tree: '#140510',
-      gridLine: 'rgba(255, 230, 204, 0.14)',
-      gridBar: 'rgba(241, 179, 60, 0.24)',
-      star: 'rgba(255, 234, 198,',
-      orbCore: '#fffdf5', orbMid: '#f7d07a', orbGlow: 'rgba(241, 179, 60, 0.86)',
+    royal: {
+      skyTop: '#041f1c', skyMid: '#0d5e51', skyBot: '#1c2b12',
+      horizonGlow: 'rgba(255, 210, 92, 0.34)',
+      auroraColor: 'rgba(82, 240, 192, 0.22)',
+      auroraColor2: 'rgba(255, 209, 82, 0.2)',
+      moon: 'rgba(255, 240, 178, 0.96)',
+      moonHalo: 'rgba(255, 209, 82, 0.28)',
+      ridgeFar: '#0b4238', ridgeNear: '#062620', tree: '#031713',
+      runwayBg: 'rgba(5, 28, 24, 0.56)',
+      railGlow: 'rgba(255, 209, 82, 0.56)',
+      gridLine: 'rgba(255, 234, 175, 0.22)',
+      gridBar: 'rgba(255, 209, 82, 0.38)',
+      star: 'rgba(255, 244, 205,',
+      orbCore: '#fffef8', orbMid: '#ffe285', orbGlow: 'rgba(255, 209, 82, 0.92)',
       tiles: [
-        { top: '#fadc90', face: '#e8a836', side: '#946312', rim: '#fff4d4', glow: 'rgba(232, 168, 54, 0.48)' },
-        { top: '#f2829a', face: '#dc3a57', side: '#861a2f', rim: '#ffd6df', glow: 'rgba(220, 58, 87, 0.44)' },
-        { top: '#f9efe6', face: '#e5cfc0', side: '#967c6c', rim: '#ffffff', glow: 'rgba(229, 207, 192, 0.38)' },
-        { top: '#7ae0ba', face: '#2ea87e', side: '#156147', rim: '#d5f9eb', glow: 'rgba(46, 168, 126, 0.42)' },
+        { top: '#ffeb99', face: '#f5be36', side: '#996d08', rim: '#fff9de', glow: 'rgba(245, 190, 54, 0.58)' },
+        { top: '#ff8a92', face: '#e63946', side: '#8f1721', rim: '#ffdfe1', glow: 'rgba(230, 57, 70, 0.54)' },
+        { top: '#ffffff', face: '#ebf7f2', side: '#7ea396', rim: '#ffffff', glow: 'rgba(235, 247, 242, 0.48)' },
+        { top: '#8fffe0', face: '#24cf9c', side: '#0b7555', rim: '#dcfff5', glow: 'rgba(36, 207, 156, 0.56)' },
       ],
     },
   };
@@ -85,16 +97,17 @@
     storageKey: 'noel_jingle_beat_v4',
     themeKey: 'noel_jingle_beat_theme_v4',
     feverThreshold: 12,
+    maxMisses: 3,
     leadInSeconds: 1.5,
-    maxZ: 7.6,
+    maxZ: 10.8,
     zPerSecond: 3.15,
     points: { perfect: 300, great: 150, good: 75 },
     builtInTracks: [
-      { id: 'winterbells', name: 'Winter Bells', style: 'holiday', tag: 'Holiday Pop', bpm: 118, bars: 16, level: 1, density: 'chill', speed: 2.8, rewardCode: 'NOEL15', rewardDesc: '15% off Noel & Co. cocoa boxes' },
-      { id: 'starlight', name: 'Starlight Drop', style: 'holiday', tag: 'Electronic', bpm: 128, bars: 16, level: 2, density: 'groove', speed: 3.25, rewardCode: 'NOEL20', rewardDesc: '20% off Noel & Co. holiday tins' },
-      { id: 'kesariya', name: 'Kesariya Vibe', style: 'hindi', tag: 'Hindi Chill', bpm: 104, bars: 16, level: 1, density: 'chill', speed: 2.65, rewardCode: 'NOEL20-RAGA', rewardDesc: '20% off masala chai tins' },
-      { id: 'dilli', name: 'Dilli Festive', style: 'hindi', tag: 'Hindi Pop', bpm: 120, bars: 16, level: 2, density: 'groove', speed: 3.12, rewardCode: 'NOEL25', rewardDesc: '25% off festive hampers' },
-      { id: 'jashn', name: 'Jashn Club', style: 'hindi', tag: 'Hindi Club', bpm: 138, bars: 18, level: 3, density: 'blitz', speed: 3.62, rewardCode: 'NOEL30', rewardDesc: '30% off signature gift box' },
+      { id: 'sledbounce', name: 'Sled Bounce', style: 'holiday', tag: 'Holiday Funk', bpm: 122, bars: 32, level: 1, density: 'chill', speed: 2.95, rewardCode: 'NOEL15', rewardDesc: '15% off Noel & Co. cocoa boxes' },
+      { id: 'frostwave', name: 'Frostwave', style: 'holiday', tag: 'Synthwave', bpm: 130, bars: 32, level: 2, density: 'groove', speed: 3.35, rewardCode: 'NOEL20', rewardDesc: '20% off Noel & Co. holiday tins' },
+      { id: 'chai2am', name: 'Chai at 2AM', style: 'hindi', tag: 'Desi Lo-Fi', bpm: 96, bars: 28, level: 1, density: 'chill', speed: 2.68, rewardCode: 'NOEL20-CHAI', rewardDesc: '20% off masala chai tins' },
+      { id: 'bhangra', name: 'Bhangra Rush', style: 'hindi', tag: 'Punjabi Beat', bpm: 126, bars: 32, level: 2, density: 'groove', speed: 3.28, rewardCode: 'NOEL25', rewardDesc: '25% off festive hampers' },
+      { id: 'midnight', name: 'Midnight Drop', style: 'hindi', tag: 'Festival EDM', bpm: 142, bars: 36, level: 3, density: 'blitz', speed: 3.72, rewardCode: 'NOEL30', rewardDesc: '30% off signature gift box' },
     ],
     ranks: [
       { grade: 'S+', minAcc: 96, title: 'Flawless' },
@@ -106,7 +119,7 @@
   };
 
   const customTracks = [];
-  let activeThemeId = 'aurora';
+  let activeThemeId = 'neon';
 
   function getAllTracks() { return CONFIG.builtInTracks.concat(customTracks); }
   function getTrackById(id) { return getAllTracks().find((t) => t.id === id) || CONFIG.builtInTracks[1]; }
@@ -133,8 +146,8 @@
     },
     clearTrack(id) { const d = this.load(); d[id] = []; this.save(d); },
     loadTheme() {
-      try { const t = localStorage.getItem(CONFIG.themeKey); return THEMES[t] ? t : 'aurora'; }
-      catch (err) { return 'aurora'; }
+      try { const t = localStorage.getItem(CONFIG.themeKey); return THEMES[t] ? t : 'neon'; }
+      catch (err) { return 'neon'; }
     },
     saveTheme(t) { try { localStorage.setItem(CONFIG.themeKey, t); } catch (err) {} },
   };
@@ -182,50 +195,57 @@
         if (!Ctx) return false;
         this.ctx = new Ctx();
 
-        // Gentle mastering warmth + soft bus compression
+        // Gentle mastering warmth, mud cut + punchy bus compression
         const warmShelf = this.ctx.createBiquadFilter();
         warmShelf.type = 'lowshelf';
-        warmShelf.frequency.value = 140;
-        warmShelf.gain.value = 2.5;
+        warmShelf.frequency.value = 160;
+        warmShelf.gain.value = 2.0;
+
+        const mudCut = this.ctx.createBiquadFilter();
+        mudCut.type = 'peaking';
+        mudCut.frequency.value = 340;
+        mudCut.Q.value = 1.0;
+        mudCut.gain.value = -2.5;
 
         const airCut = this.ctx.createBiquadFilter();
         airCut.type = 'highshelf';
-        airCut.frequency.value = 7200;
-        airCut.gain.value = -2.2;
+        airCut.frequency.value = 7800;
+        airCut.gain.value = -1.5;
 
         const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.value = -16;
-        comp.knee.value = 22;
-        comp.ratio.value = 3.2;
-        comp.attack.value = 0.012;
-        comp.release.value = 0.22;
+        comp.threshold.value = -12;
+        comp.knee.value = 18;
+        comp.ratio.value = 2.5;
+        comp.attack.value = 0.015;
+        comp.release.value = 0.16;
 
         this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = this.muted ? 0 : 0.86;
+        this.masterGain.gain.value = this.muted ? 0 : 0.88;
         this.masterGain.connect(warmShelf);
-        warmShelf.connect(airCut);
+        warmShelf.connect(mudCut);
+        mudCut.connect(airCut);
         airCut.connect(comp);
         comp.connect(this.ctx.destination);
 
         // Procedural stereo velvet hall convolution reverb
         this.verbSend = this.ctx.createGain();
-        this.verbSend.gain.value = 0.34;
+        this.verbSend.gain.value = 0.24;
         const convolver = this.ctx.createConvolver();
-        convolver.buffer = this.createReverbIR(1.9, 2.8);
+        convolver.buffer = this.createReverbIR(1.6, 3.0);
         const verbFilter = this.ctx.createBiquadFilter();
         verbFilter.type = 'lowpass';
-        verbFilter.frequency.value = 3400;
+        verbFilter.frequency.value = 3200;
         this.verbSend.connect(convolver);
         convolver.connect(verbFilter);
         verbFilter.connect(this.masterGain);
 
         // Subtle warm echo send (feeds into reverb for lush depth)
         this.fxSend = this.ctx.createGain();
-        this.fxSend.gain.value = 0.22;
+        this.fxSend.gain.value = 0.16;
         const delay = this.ctx.createDelay(0.8);
         delay.delayTime.value = 0.28;
         const feedback = this.ctx.createGain();
-        feedback.gain.value = 0.3;
+        feedback.gain.value = 0.28;
         const damp = this.ctx.createBiquadFilter();
         damp.type = 'lowpass';
         damp.frequency.value = 2200;
@@ -283,7 +303,7 @@
 
     setMuted(m) {
       this.muted = m;
-      if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(m ? 0 : 0.86, this.ctx.currentTime, 0.025);
+      if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(m ? 0 : 0.88, this.ctx.currentTime, 0.025);
     },
 
     startBuffer(buf, offset) {
@@ -303,59 +323,89 @@
       }
     },
 
-    // Round, tight pop/house kick (zero harsh click)
+    // Phone-speaker-ready punchy kick (sub sine + warm harmonic body + crisp beater click)
     playKick(t, strong) {
       if (!this.ctx) return;
       const o = this.ctx.createOscillator(), g = this.ctx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(strong ? 148 : 126, t);
-      o.frequency.exponentialRampToValueAtTime(48, t + 0.09);
-      o.frequency.exponentialRampToValueAtTime(38, t + 0.24);
+      o.frequency.setValueAtTime(strong ? 165 : 145, t);
+      o.frequency.exponentialRampToValueAtTime(60, t + 0.075);
+      o.frequency.exponentialRampToValueAtTime(46, t + 0.22);
       g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(strong ? 0.56 : 0.42, t + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      g.gain.linearRampToValueAtTime(strong ? 0.52 : 0.4, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
       o.connect(g); g.connect(this.masterGain);
-      o.start(t); o.stop(t + 0.3);
+      o.start(t); o.stop(t + 0.27);
+
+      // Upper-bass harmonic layer so laptops and phones feel the thump
+      const h = this.ctx.createOscillator(), hf = this.ctx.createBiquadFilter(), hg = this.ctx.createGain();
+      h.type = 'triangle';
+      h.frequency.setValueAtTime(strong ? 330 : 290, t);
+      h.frequency.exponentialRampToValueAtTime(120, t + 0.075);
+      h.frequency.exponentialRampToValueAtTime(92, t + 0.16);
+      hf.type = 'lowpass'; hf.frequency.value = 340;
+      hg.gain.setValueAtTime(0.001, t);
+      hg.gain.linearRampToValueAtTime(strong ? 0.14 : 0.1, t + 0.004);
+      hg.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      h.connect(hf); hf.connect(hg); hg.connect(this.masterGain);
+      h.start(t); h.stop(t + 0.16);
+
+      // Short crisp beater click for tight rhythm definition
+      if (this.noiseBuffer) {
+        const c = this.ctx.createBufferSource(), cf = this.ctx.createBiquadFilter(), cg = this.ctx.createGain();
+        c.buffer = this.noiseBuffer;
+        cf.type = 'bandpass'; cf.frequency.value = 1800; cf.Q.value = 1.4;
+        cg.gain.setValueAtTime(0.001, t);
+        cg.gain.linearRampToValueAtTime(strong ? 0.08 : 0.055, t + 0.001);
+        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.012);
+        c.connect(cf); cf.connect(cg); cg.connect(this.masterGain);
+        c.start(t); c.stop(t + 0.018);
+      }
     },
 
-    // Warm layered clap/rimshot
+    // Tight 3-tap layered clap + woody snare body
     playClap(t) {
       if (!this.ctx || !this.noiseBuffer) return;
-      const s = this.ctx.createBufferSource();
-      s.buffer = this.noiseBuffer;
-      const f = this.ctx.createBiquadFilter();
-      f.type = 'bandpass'; f.frequency.value = 1480; f.Q.value = 0.9;
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.18, t + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.05, t + 0.028);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-      s.connect(f); f.connect(g);
-      this.connectPan(g, -0.06);
-      if (this.verbSend) g.connect(this.verbSend);
-      s.start(t); s.stop(t + 0.18);
+      [0, 0.011, 0.022].forEach((off, idx) => {
+        const st = t + off;
+        const s = this.ctx.createBufferSource();
+        s.buffer = this.noiseBuffer;
+        const f = this.ctx.createBiquadFilter();
+        f.type = 'bandpass'; f.frequency.value = 1750 + idx * 140; f.Q.value = 1.0;
+        const g = this.ctx.createGain();
+        const peak = idx === 2 ? 0.24 : 0.15;
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(peak, st + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.001, st + (idx === 2 ? 0.13 : 0.032));
+        s.connect(f); f.connect(g);
+        this.connectPan(g, idx === 1 ? 0.08 : -0.06);
+        if (idx === 2 && this.verbSend) g.connect(this.verbSend);
+        s.start(st); s.stop(st + (idx === 2 ? 0.15 : 0.04));
+      });
 
-      // Soft woody body tone under clap
+      // Short woody snare body under clap
       const b = this.ctx.createOscillator(), bg = this.ctx.createGain();
-      b.type = 'triangle'; b.frequency.setValueAtTime(220, t); b.frequency.exponentialRampToValueAtTime(140, t + 0.05);
-      bg.gain.setValueAtTime(0.09, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      b.type = 'triangle'; b.frequency.setValueAtTime(210, t); b.frequency.exponentialRampToValueAtTime(135, t + 0.05);
+      bg.gain.setValueAtTime(0.001, t);
+      bg.gain.linearRampToValueAtTime(0.11, t + 0.002);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
       b.connect(bg); bg.connect(this.masterGain); b.start(t); b.stop(t + 0.07);
     },
 
-    // Silky shaker / closed hat
+    // Bright silky highpass hi-hat
     playHat(t, accent) {
       if (!this.ctx || !this.noiseBuffer) return;
       const s = this.ctx.createBufferSource();
       s.buffer = this.noiseBuffer;
       const f = this.ctx.createBiquadFilter();
-      f.type = 'bandpass'; f.frequency.value = accent ? 6800 : 5400; f.Q.value = 1.1;
+      f.type = 'highpass'; f.frequency.value = accent ? 6200 : 7200; f.Q.value = 0.7;
       const g = this.ctx.createGain();
       g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(accent ? 0.07 : 0.038, t + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.001, t + (accent ? 0.09 : 0.045));
+      g.gain.linearRampToValueAtTime(accent ? 0.085 : 0.048, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.001, t + (accent ? 0.065 : 0.032));
       s.connect(f); f.connect(g);
-      this.connectPan(g, accent ? 0.22 : -0.18);
-      s.start(t); s.stop(t + 0.11);
+      this.connectPan(g, accent ? 0.2 : -0.16);
+      s.start(t); s.stop(t + (accent ? 0.08 : 0.045));
     },
 
     // Warm smooth sub + rounded triangle bass (zero buzzy saw!)
@@ -373,7 +423,7 @@
       f.frequency.exponentialRampToValueAtTime(160, t + dur * 0.85);
       const triG = this.ctx.createGain(); triG.gain.value = 0.22;
       g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.26, t + 0.018);
+      g.gain.linearRampToValueAtTime(0.24, t + 0.016);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       sub.connect(f); tri.connect(triG); triG.connect(f); f.connect(g); g.connect(this.masterGain);
       sub.start(t); tri.start(t); sub.stop(t + dur + 0.05); tri.stop(t + dur + 0.05);
@@ -519,6 +569,80 @@
       });
     },
 
+    // Soaring warm-filtered detuned synth lead for Synthwave & EDM drops
+    playLead(t, midi, dur, vol, pan) {
+      if (!this.ctx) return;
+      const freq = midiToFreq(midi);
+      const d = Math.max(0.14, dur || 0.34);
+      const f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      f.type = 'lowpass';
+      f.Q.value = 1.6;
+      f.frequency.setValueAtTime(Math.min(4800, freq * 6.5), t);
+      f.frequency.exponentialRampToValueAtTime(Math.max(600, freq * 2.1), t + d * 0.75);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(vol || 0.14, t + 0.012);
+      g.gain.setValueAtTime((vol || 0.14) * 0.82, t + d * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      f.connect(g);
+      this.connectPan(g, pan || 0);
+      if (this.fxSend) g.connect(this.fxSend);
+      if (this.verbSend) g.connect(this.verbSend);
+      [-8, 0, 8].forEach((det, idx) => {
+        const o = this.ctx.createOscillator();
+        o.type = idx === 1 ? 'triangle' : 'sawtooth';
+        o.frequency.value = freq;
+        o.detune.value = det;
+        const og = this.ctx.createGain();
+        og.gain.value = idx === 1 ? 0.55 : 0.32;
+        o.connect(og); og.connect(f);
+        o.start(t); o.stop(t + d + 0.04);
+      });
+    },
+
+    // Tight rhythmic chord stab for funky bounces & festival drop chops
+    playStab(t, midiNotes, dur, vol) {
+      if (!this.ctx) return;
+      const d = Math.max(0.1, dur || 0.22);
+      const f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(2800, t);
+      f.frequency.exponentialRampToValueAtTime(520, t + d);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(vol || 0.095, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      f.connect(g); g.connect(this.masterGain);
+      if (this.verbSend) g.connect(this.verbSend);
+      midiNotes.forEach((m) => {
+        const o = this.ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = midiToFreq(m);
+        const og = this.ctx.createGain();
+        og.gain.value = 0.26;
+        o.connect(og); og.connect(f);
+        o.start(t); o.stop(t + d + 0.03);
+      });
+    },
+
+    // Smooth noise build-up riser before drops
+    playRiser(t, dur, vol) {
+      if (!this.ctx || !this.noiseBuffer) return;
+      const d = Math.max(0.4, dur || 1.5);
+      const s = this.ctx.createBufferSource();
+      s.buffer = this.noiseBuffer;
+      s.loop = true;
+      const f = this.ctx.createBiquadFilter();
+      f.type = 'bandpass'; f.Q.value = 2.4;
+      f.frequency.setValueAtTime(280, t);
+      f.frequency.exponentialRampToValueAtTime(4200, t + d);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.1, t + d * 0.92);
+      g.gain.linearRampToValueAtTime(0.001, t + d);
+      s.connect(f); f.connect(g); g.connect(this.masterGain);
+      if (this.verbSend) g.connect(this.verbSend);
+      s.start(t); s.stop(t + d + 0.04);
+    },
+
     // Warm Dholak / Tabla pair
     playTablaBayan(t, bent) {
       if (!this.ctx) return;
@@ -554,24 +678,91 @@
       }
     },
 
-    // Harmony-locked subtle wooden/glass touch tick (never clashes with song key!)
-    playBounce(quality, chordMidi) {
+    // Juicy tactile PERFECT sparkle chord (zero sub-bass collision with the kick)
+    playBounce(quality, chordMidi, combo) {
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
-      if (chordMidi) {
-        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = 'sine';
-        o.frequency.value = midiToFreq(chordMidi + 12);
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(quality === 'perfect' ? 0.055 : 0.032, t + 0.004);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-        o.connect(g); g.connect(this.masterGain); o.start(t); o.stop(t + 0.13);
-      } else {
-        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(185, t); o.frequency.exponentialRampToValueAtTime(95, t + 0.035);
-        g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-        o.connect(g); g.connect(this.masterGain); o.start(t); o.stop(t + 0.05);
+      const isPerfect = quality === 'perfect';
+      const isGreat = quality === 'great';
+      const isFever = (combo || 0) >= CONFIG.feverThreshold;
+
+      // 1. Crisp responsive snap transient right under the thumb
+      if (this.noiseBuffer) {
+        const n = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), ng = this.ctx.createGain();
+        n.buffer = this.noiseBuffer;
+        f.type = 'bandpass';
+        f.frequency.value = isPerfect ? 2650 : (isGreat ? 1900 : 1250);
+        f.Q.value = isPerfect ? 1.5 : 2.0;
+        ng.gain.setValueAtTime(0.001, t);
+        ng.gain.linearRampToValueAtTime(isPerfect ? 0.12 : (isGreat ? 0.065 : 0.045), t + 0.001);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + (isPerfect ? 0.022 : 0.016));
+        n.connect(f); f.connect(ng); ng.connect(this.masterGain);
+        n.start(t); n.stop(t + 0.028);
       }
+
+      if (chordMidi) {
+        // 2. Main harmony-locked chime body
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = isPerfect ? 'triangle' : 'sine';
+        o.frequency.value = midiToFreq(chordMidi + 12);
+        const mainVol = isPerfect ? (isFever ? 0.18 : 0.155) : (isGreat ? 0.095 : 0.06);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(mainVol, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (isPerfect ? 0.24 : 0.14));
+        o.connect(g); this.connectPan(g, -0.06);
+        if (this.verbSend) g.connect(this.verbSend);
+        o.start(t); o.stop(t + 0.26);
+
+        if (isPerfect) {
+          // 3. Staggered fifth shimmer + high crystal star ping (always stays in key!)
+          const f5 = this.ctx.createOscillator(), g5 = this.ctx.createGain();
+          f5.type = 'sine';
+          f5.frequency.value = midiToFreq(chordMidi + 19);
+          g5.gain.setValueAtTime(0.001, t + 0.014);
+          g5.gain.linearRampToValueAtTime(isFever ? 0.13 : 0.105, t + 0.018);
+          g5.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          f5.connect(g5); this.connectPan(g5, 0.12);
+          if (this.verbSend) g5.connect(this.verbSend);
+          f5.start(t + 0.014); f5.stop(t + 0.3);
+
+          const lift = isFever ? 31 : 24;
+          const s = this.ctx.createOscillator(), sg = this.ctx.createGain();
+          s.type = 'sine';
+          s.frequency.value = midiToFreq(chordMidi + lift);
+          sg.gain.setValueAtTime(0.001, t + 0.026);
+          sg.gain.linearRampToValueAtTime(isFever ? 0.1 : 0.08, t + 0.03);
+          sg.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          s.connect(sg); this.connectPan(sg, -0.14);
+          if (this.verbSend) sg.connect(this.verbSend);
+          s.start(t + 0.026); s.stop(t + 0.34);
+        }
+      } else if (isPerfect) {
+        // Sparkling glass pop for custom MP3/WAV tracks
+        const s = this.ctx.createOscillator(), sg = this.ctx.createGain();
+        s.type = 'sine';
+        s.frequency.setValueAtTime(isFever ? 1568 : 1318.5, t);
+        s.frequency.exponentialRampToValueAtTime(isFever ? 2093 : 1568, t + 0.035);
+        sg.gain.setValueAtTime(0.001, t);
+        sg.gain.linearRampToValueAtTime(0.105, t + 0.003);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+        s.connect(sg); sg.connect(this.masterGain);
+        if (this.verbSend) sg.connect(this.verbSend);
+        s.start(t); s.stop(t + 0.21);
+      }
+    },
+
+    // Subtle key-neutral wood tick on direct tap (no out-of-key laser boop)
+    playTouchBeat() {
+      if (!this.ctx || this.muted || !this.noiseBuffer) return;
+      const t = this.ctx.currentTime;
+      const n = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      n.buffer = this.noiseBuffer;
+      f.type = 'bandpass'; f.frequency.value = 1350; f.Q.value = 1.8;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.06, t + 0.001);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.018);
+      n.connect(f); f.connect(g); g.connect(this.masterGain);
+      n.start(t); n.stop(t + 0.024);
     },
 
     playMilestone() {
@@ -580,13 +771,39 @@
       [72, 76, 79].forEach((m, i) => this.playCelesta(t + i * 0.05, m, 0.09, i * 0.15 - 0.15));
     },
 
+    // Clear unmistakable wrong/miss two-tone buzz
     playMiss() {
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
-      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(132, t); o.frequency.exponentialRampToValueAtTime(84, t + 0.1);
-      g.gain.setValueAtTime(0.045, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-      o.connect(g); g.connect(this.masterGain); o.start(t); o.stop(t + 0.13);
+      const o1 = this.ctx.createOscillator(), g1 = this.ctx.createGain();
+      o1.type = 'sawtooth';
+      const f = this.ctx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = 520;
+      o1.frequency.setValueAtTime(195, t);
+      o1.frequency.exponentialRampToValueAtTime(118, t + 0.16);
+      g1.gain.setValueAtTime(0.001, t);
+      g1.gain.linearRampToValueAtTime(0.16, t + 0.008);
+      g1.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o1.connect(f); f.connect(g1); g1.connect(this.masterGain);
+      o1.start(t); o1.stop(t + 0.24);
+    },
+
+    // Descending chord when player loses all 3 lives
+    playGameOver() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [260, 205, 148].forEach((freq, i) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain(), f = this.ctx.createBiquadFilter();
+        o.type = 'sawtooth';
+        f.type = 'lowpass'; f.frequency.value = 620;
+        o.frequency.setValueAtTime(freq, t + i * 0.13);
+        o.frequency.exponentialRampToValueAtTime(freq * 0.86, t + i * 0.13 + 0.24);
+        g.gain.setValueAtTime(0.001, t + i * 0.13);
+        g.gain.linearRampToValueAtTime(0.14, t + i * 0.13 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.13 + 0.28);
+        o.connect(f); f.connect(g); g.connect(this.masterGain);
+        o.start(t + i * 0.13); o.stop(t + i * 0.13 + 0.3);
+      });
     },
 
     playCountdownTick(isGo) {
@@ -600,21 +817,21 @@
       [60, 64, 67, 72, 76, 79].forEach((m, i) => this.playCelesta(t + i * 0.09, m, 0.14, (i - 2.5) * 0.14));
     },
 
-    // Short musical chord/motif audition when player taps a song card
+    // Short musical hook preview when player taps a track card
     playPreview(trackId) {
       if (this.muted) return;
       if (!this.init() || !this.ctx) return;
       const t = this.ctx.currentTime + 0.01;
-      if (trackId === 'winterbells') {
-        this.playCelesta(t, 76, 0.14, -0.15); this.playCelesta(t + 0.16, 76, 0.14, 0.15); this.playCelesta(t + 0.32, 76, 0.16, 0);
-      } else if (trackId === 'starlight') {
-        this.playPluck(t, 69, 0.14, -0.2); this.playPluck(t + 0.14, 72, 0.15, 0); this.playPluck(t + 0.28, 76, 0.16, 0.2);
-      } else if (trackId === 'kesariya') {
-        this.playFlute(t, 69, 0.38, 0.13); this.playFlute(t + 0.22, 73, 0.38, 0.14); this.playFlute(t + 0.44, 74, 0.48, 0.15);
-      } else if (trackId === 'dilli') {
-        this.playSantoor(t, 71, 0.14, -0.2); this.playSantoor(t + 0.14, 74, 0.15, 0); this.playSantoor(t + 0.28, 79, 0.16, 0.2);
-      } else if (trackId === 'jashn') {
-        this.playSantoor(t, 76, 0.14, -0.2); this.playSantoor(t + 0.13, 79, 0.14, 0); this.playSantoor(t + 0.26, 83, 0.15, 0.2);
+      if (trackId === 'sledbounce') {
+        this.playCelesta(t, 76, 0.13, -0.15); this.playPluck(t + 0.13, 79, 0.14, 0.05); this.playCelesta(t + 0.26, 84, 0.14, 0.2); this.playPluck(t + 0.4, 79, 0.12, -0.1);
+      } else if (trackId === 'frostwave') {
+        this.playLead(t, 69, 0.24, 0.12, -0.15); this.playLead(t + 0.15, 76, 0.24, 0.12, 0.15); this.playLead(t + 0.3, 81, 0.38, 0.13, 0);
+      } else if (trackId === 'chai2am') {
+        this.playFlute(t, 69, 0.32, 0.13); this.playFlute(t + 0.2, 72, 0.32, 0.13); this.playEPiano(t, [53, 57, 60, 64], 0.75, 0.07);
+      } else if (trackId === 'bhangra') {
+        this.playSantoor(t, 74, 0.15, -0.2); this.playSantoor(t + 0.12, 77, 0.15, 0.1); this.playSantoor(t + 0.24, 79, 0.16, -0.1); this.playSantoor(t + 0.36, 82, 0.16, 0.2);
+      } else if (trackId === 'midnight') {
+        this.playLead(t, 76, 0.18, 0.12, -0.2); this.playLead(t + 0.12, 79, 0.18, 0.12, 0); this.playLead(t + 0.24, 83, 0.22, 0.13, 0.2); this.playLead(t + 0.38, 86, 0.32, 0.13, 0);
       } else {
         this.playCelesta(t, 72, 0.11, -0.12); this.playCelesta(t + 0.12, 76, 0.12, 0.12);
       }
@@ -676,7 +893,7 @@
   }
 
   /* ========================================================================
-     5. Song Arrangements — Distinct Keys, Chords, Melodies & Dynamics
+     5. Song Arrangements — 5 Distinct Genres, Risers, Drops & Choreography
      ======================================================================== */
   function buildBuiltInChart(track) {
     const beatDur = 60 / track.bpm;
@@ -685,177 +902,310 @@
     const tiles = [];
     const audioEvents = [];
 
-    // Hand-voiced progressions + memorable melodic phrases (0 = rest)
+    // Every melody phrase is an exact 4-bar array of 32 eighth-notes (8 per bar, 0 = rest)
+    // so melodies stay 100% locked to the chord progression in every section.
     const SONGS = {
-      winterbells: {
-        // C major — warm Jingle Bells & holiday Rhodes
-        chords: [[60,64,67,71],[60,64,67,71],[65,69,72,76],[67,71,74,77],[60,64,67,71],[57,60,64,67],[62,65,69,72],[67,71,74,77]],
-        bass: [36, 36, 41, 43, 36, 33, 38, 43],
+      sledbounce: {
+        // C major — bright bouncy Holiday Funk
+        chords: [[60,64,67,71],[57,60,64,69],[62,65,69,72],[67,71,74,77]],
+        bass: [36, 33, 38, 43],
         mel: [
-          76,76,76,0,  76,76,76,0,  76,79,72,74, 76,0,76,0,
-          77,77,77,77, 77,76,76,76, 76,74,74,76, 74,0,79,0,
-          76,76,76,0,  76,76,76,0,  76,79,72,74, 76,0,76,0,
-          77,77,77,77, 77,76,76,76, 79,79,77,74, 72,0,0,0,
+          76,0,76,79, 84,0,79,76,   74,0,76,79, 76,0,0,72,
+          77,0,77,76, 74,0,72,74,   79,0,74,76, 79,0,74,0,
         ],
-        kind: 'holiday',
+        lanes: [1,2,3,2, 1,0,2,3, 2,1,0,1, 3,2,1,0],
+        kind: 'funk',
       },
-      starlight: {
-        // A minor / F / C / G — silky tropical-pop pluck anthem
+      frostwave: {
+        // A minor — driving Retro Synthwave Anthem
         chords: [[57,60,64,69],[53,57,60,65],[48,52,55,60],[55,59,62,67]],
         bass: [45, 41, 36, 43],
         mel: [
-          76,0,79,81,  79,76,74,0,  76,0,72,74,  76,0,0,0,
-          72,74,76,79, 81,79,76,0,  74,76,74,72, 71,0,0,0,
-          76,79,81,84, 81,79,76,0,  76,79,84,83, 81,79,76,0,
-          74,76,79,81, 79,76,74,72, 74,72,71,72, 69,0,0,0,
+          81,0,76,0, 79,0,76,74,    77,0,72,0, 76,0,72,69,
+          79,0,76,72, 81,0,79,76,   74,0,71,74, 79,0,76,0,
         ],
-        kind: 'tropical',
+        lanes: [0,1,2,3, 3,2,1,0, 1,3,2,0, 0,2,1,3],
+        kind: 'synthwave',
       },
-      kesariya: {
-        // D major — romantic Raag Yaman bansuri ballad
-        chords: [[50,54,57,61],[55,59,62,66],[52,55,59,62],[57,61,64,67]],
-        bass: [38, 43, 40, 33],
+      chai2am: {
+        // F major — cozy midnight Desi Lo-Fi
+        chords: [[53,57,60,64],[50,53,57,60],[55,58,62,65],[48,52,55,58]],
+        bass: [41, 38, 43, 36],
         mel: [
-          69,0,71,73,  74,0,73,71,  69,0,66,0,   69,0,0,0,
-          71,73,74,76, 78,0,76,74,  73,0,71,69,  69,0,0,0,
-          74,76,78,81, 78,76,74,0,  76,74,73,71, 69,0,0,0,
-          71,73,74,0,  73,71,69,66, 69,66,64,0,  62,0,0,0,
+          69,0,72,0, 74,0,72,69,    69,0,65,0, 69,0,0,0,
+          70,0,74,0, 77,0,74,70,    72,0,70,69, 67,0,65,0,
         ],
-        kind: 'flute',
+        lanes: [1,1,2,3, 2,1,0,1, 2,3,2,1, 0,1,2,1],
+        kind: 'lofi',
       },
-      dilli: {
-        // G major — joyful Bollywood santoor + dholak groove
-        chords: [[55,59,62,66],[52,55,59,62],[48,52,55,60],[50,54,57,62]],
-        bass: [43, 40, 36, 38],
+      bhangra: {
+        // G minor — high-energy Punjabi Dhol Rush
+        chords: [[55,58,62,65],[51,55,58,62],[53,57,60,65],[50,54,57,62]],
+        bass: [43, 39, 41, 38],
         mel: [
-          71,74,79,0,  78,76,74,0,  72,74,76,79, 78,76,74,0,
-          71,74,79,83, 81,79,76,0,  74,76,78,79, 78,0,0,0,
-          79,78,76,74, 76,79,76,0,  72,74,76,79, 81,79,78,74,
-          71,74,76,79, 78,76,74,72, 74,72,71,69, 67,0,0,0,
+          74,0,74,77, 79,0,77,74,   82,0,79,77, 79,0,74,0,
+          77,0,79,82, 81,0,79,77,   74,77,79,77, 74,0,70,0,
         ],
-        kind: 'bollywood',
+        lanes: [0,2,1,3, 2,0,3,1, 1,2,3,1, 0,2,3,2],
+        kind: 'bhangra',
       },
-      jashn: {
-        // E minor — uplifting Desi house hook
+      midnight: {
+        // E minor — Festival Mainstage EDM Banger
         chords: [[52,55,59,64],[48,52,55,60],[50,54,57,62],[47,50,54,59]],
         bass: [40, 36, 38, 35],
         mel: [
-          76,79,83,0,  81,79,76,0,  74,76,79,83, 81,79,76,0,
-          76,79,83,86, 83,81,79,0,  78,76,74,76, 71,0,0,0,
-          79,83,86,83, 81,79,76,0,  76,79,81,83, 86,84,83,79,
-          76,74,76,79, 83,81,79,76, 74,76,74,71, 64,0,0,0,
+          76,0,79,83, 86,0,83,79,   84,0,83,79, 76,0,79,83,
+          81,0,83,86, 88,0,86,83,   83,81,79,76, 79,0,76,0,
         ],
-        kind: 'club',
+        lanes: [0,3,1,2, 3,0,2,1, 0,2,3,1, 2,0,1,3],
+        kind: 'edm',
       },
     };
 
-    const song = SONGS[track.id] || SONGS.starlight;
-    const pathPattern = [1, 2, 3, 2, 1, 0, 1, 2, 2, 3, 2, 1, 0, 1, 2, 3];
-    let tid = 1, mIdx = 0;
+    const song = SONGS[track.id] || SONGS.frostwave;
+    let tid = 1;
 
     for (let bar = 0; bar < track.bars; bar++) {
       const barStart = CONFIG.leadInSeconds + bar * barDur;
+      const phraseBar = bar % 4;
+      const chord = song.chords[phraseBar];
+      const bassNote = song.bass[phraseBar];
+
+      // Section map for dynamic builds, massive drops & breathing room
       const isIntro = bar < 2;
-      const isDrop = bar >= 4 && bar < track.bars - 2;
       const isOutro = bar >= track.bars - 2;
-      const chord = song.chords[bar % song.chords.length];
-      const bassNote = song.bass[bar % song.bass.length];
+      const isBuild = (bar === 6 || bar === 7) || (track.bars >= 28 && (bar === 20 || bar === 21));
+      const isBridge = track.bars >= 28 && bar >= 16 && bar < 20;
+      const isDrop = !isIntro && !isOutro && !isBuild && !isBridge && bar >= 8;
+      const isVerse = !isIntro && !isOutro && !isBuild && !isBridge && !isDrop;
 
-      // Lush warm pad underneath every section
-      audioEvents.push({ type: 'pad', time: barStart, midi: chord, dur: barDur * 0.98, vol: isDrop ? 0.065 : 0.05 });
-
-      // Cozy Rhodes electric piano chord pulses
-      if (isIntro || isOutro) {
-        audioEvents.push({ type: 'epiano', time: barStart, midi: chord, dur: barDur * 0.92, vol: 0.095 });
-      } else {
-        audioEvents.push({ type: 'epiano', time: barStart, midi: chord, dur: beatDur * 1.8, vol: 0.088 });
-        audioEvents.push({ type: 'epiano', time: barStart + beatDur * 2, midi: chord, dur: beatDur * 1.8, vol: 0.078 });
+      // Riser leading straight into every drop
+      if (bar === 6 || (track.bars >= 28 && bar === 20)) {
+        audioEvents.push({ type: 'riser', time: barStart, dur: barDur * 1.98, vol: song.kind === 'edm' ? 0.12 : 0.085 });
       }
 
-      // Clean warm bassline
-      if (isDrop) {
-        audioEvents.push({ type: 'bass', time: barStart, midi: bassNote, dur: beatDur * 0.85 });
-        audioEvents.push({ type: 'bass', time: barStart + beatDur * 1.5, midi: bassNote, dur: beatDur * 0.48 });
-        audioEvents.push({ type: 'bass', time: barStart + beatDur * 2, midi: bassNote, dur: beatDur * 0.85 });
-        audioEvents.push({ type: 'bass', time: barStart + beatDur * 3.5, midi: bassNote + 7, dur: beatDur * 0.45 });
-      } else if (!isIntro) {
-        audioEvents.push({ type: 'bass', time: barStart, midi: bassNote, dur: barDur * 0.82 });
-      }
+      // Warm foundation pad across all sections
+      audioEvents.push({
+        type: 'pad',
+        time: barStart,
+        midi: chord,
+        dur: barDur * 0.96,
+        vol: isDrop ? 0.055 : (isBridge ? 0.075 : 0.048),
+      });
 
-      // Drums & percussion matched to style
-      if (song.kind === 'holiday' || song.kind === 'tropical') {
+      // Style-specific rhythmic harmony, bass & drums
+      if (song.kind === 'funk') {
+        // Sled Bounce: syncopated Rhodes chops + bouncy slap bass + crisp holiday pop beat
+        if (isIntro || isOutro || isBridge) {
+          audioEvents.push({ type: 'epiano', time: barStart, midi: chord, dur: barDur * 0.9, vol: 0.09 });
+        } else {
+          audioEvents.push({ type: 'epiano', time: barStart, midi: chord, dur: beatDur * 0.85, vol: 0.085 });
+          audioEvents.push({ type: 'epiano', time: barStart + beatDur * 1.5, midi: chord, dur: beatDur * 0.7, vol: 0.08 });
+          audioEvents.push({ type: 'epiano', time: barStart + beatDur * 2.5, midi: chord, dur: beatDur * 0.9, vol: 0.075 });
+          if (isDrop) audioEvents.push({ type: 'stab', time: barStart + beatDur * 3.5, midi: chord, dur: beatDur * 0.42, vol: 0.075 });
+        }
+        if (!isIntro) {
+          audioEvents.push({ type: 'bass', time: barStart, midi: bassNote, dur: beatDur * 0.75 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 1.5, midi: bassNote + 12, dur: beatDur * 0.36 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 2, midi: bassNote, dur: beatDur * 0.75 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 3.5, midi: bassNote + 7, dur: beatDur * 0.38 });
+        }
         for (let b = 0; b < 4; b++) {
           const bt = barStart + b * beatDur;
-          if (!isIntro && !isOutro) {
-            if (isDrop || b === 0 || b === 2) audioEvents.push({ type: 'kick', time: bt, strong: isDrop && (b === 0 || b === 2) });
+          if (!isIntro && !isOutro && !isBridge) {
+            if (isDrop || b === 0 || b === 2) audioEvents.push({ type: 'kick', time: bt, strong: b === 0 || b === 2 });
             if (b === 1 || b === 3) audioEvents.push({ type: 'clap', time: bt });
+          }
+          if (isBuild) {
+            audioEvents.push({ type: 'clap', time: bt + beatDur * 0.5 });
+            if (bar === 7 || bar === 21) audioEvents.push({ type: 'clap', time: bt + beatDur * 0.25 });
           }
           audioEvents.push({ type: 'hat', time: bt, accent: false });
           if (!isIntro) audioEvents.push({ type: 'hat', time: bt + beatDur * 0.5, accent: isDrop });
         }
-      } else {
-        // Warm Keherwa dholak / tabla + tasteful house kick on drops
+      } else if (song.kind === 'synthwave') {
+        // Frostwave: driving 8th-note pulsing bass + lush synth stabs + punchy retro beat
         if (!isIntro) {
-          audioEvents.push({ type: 'bayan', time: barStart, bent: true });
-          audioEvents.push({ type: 'dayan', time: barStart, pitch: 295 });
-          audioEvents.push({ type: 'dayan', time: barStart + beatDur, pitch: 350 });
-          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 1.5, pitch: 322 });
-          audioEvents.push({ type: 'bayan', time: barStart + beatDur * 2, bent: false });
-          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 2, pitch: 350 });
-          audioEvents.push({ type: 'bayan', time: barStart + beatDur * 3, bent: true });
-          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 3, pitch: 295 });
-          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 3.5, pitch: 332 });
+          for (let e = 0; e < 8; e++) {
+            const et = barStart + e * beatDur * 0.5;
+            if (isDrop || isVerse) {
+              audioEvents.push({ type: 'bass', time: et, midi: bassNote + (e % 2 === 1 ? 12 : 0), dur: beatDur * 0.42 });
+            } else if (e % 2 === 0) {
+              audioEvents.push({ type: 'bass', time: et, midi: bassNote, dur: beatDur * 0.7 });
+            }
+          }
         }
-        if (isDrop && (song.kind === 'bollywood' || song.kind === 'club')) {
+        if (isDrop) {
+          audioEvents.push({ type: 'stab', time: barStart, midi: chord, dur: beatDur * 0.55, vol: 0.08 });
+          audioEvents.push({ type: 'stab', time: barStart + beatDur * 1.5, midi: chord, dur: beatDur * 0.45, vol: 0.075 });
+          audioEvents.push({ type: 'stab', time: barStart + beatDur * 2.5, midi: chord, dur: beatDur * 0.55, vol: 0.08 });
+        } else {
+          audioEvents.push({ type: 'epiano', time: barStart, midi: chord, dur: barDur * 0.85, vol: 0.07 });
+        }
+        for (let b = 0; b < 4; b++) {
+          const bt = barStart + b * beatDur;
+          if (!isIntro && !isOutro) {
+            if (!isBridge) audioEvents.push({ type: 'kick', time: bt, strong: true });
+            if (b === 1 || b === 3) audioEvents.push({ type: 'clap', time: bt });
+          }
+          if (isBuild) {
+            audioEvents.push({ type: 'clap', time: bt + beatDur * 0.5 });
+            if ((bar === 7 || bar === 21) && b >= 2) {
+              audioEvents.push({ type: 'clap', time: bt + beatDur * 0.25 });
+              audioEvents.push({ type: 'clap', time: bt + beatDur * 0.75 });
+            }
+          }
+          audioEvents.push({ type: 'hat', time: bt + beatDur * 0.5, accent: isDrop });
+          if (isDrop) audioEvents.push({ type: 'hat', time: bt, accent: false });
+        }
+      } else if (song.kind === 'lofi') {
+        // Chai at 2AM: warm swung boom-bap + jazzy maj7 Rhodes + soft bansuri mood
+        audioEvents.push({ type: 'epiano', time: barStart, midi: chord, dur: beatDur * 2.6, vol: 0.095 });
+        if (!isIntro) audioEvents.push({ type: 'epiano', time: barStart + beatDur * 2.5, midi: chord, dur: beatDur * 1.4, vol: 0.072 });
+        if (!isIntro) {
+          audioEvents.push({ type: 'bass', time: barStart, midi: bassNote, dur: beatDur * 1.7 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 2.5, midi: bassNote, dur: beatDur * 1.2 });
+        }
+        if (!isIntro && !isOutro) {
+          audioEvents.push({ type: 'kick', time: barStart, strong: true });
+          audioEvents.push({ type: 'kick', time: barStart + beatDur * 1.5, strong: false });
+          if (isDrop) audioEvents.push({ type: 'kick', time: barStart + beatDur * 2.5, strong: false });
+          audioEvents.push({ type: 'clap', time: barStart + beatDur * 1 });
+          audioEvents.push({ type: 'clap', time: barStart + beatDur * 3 });
+          audioEvents.push({ type: 'bayan', time: barStart, bent: true });
+          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 2, pitch: 315 });
+        }
+        for (let b = 0; b < 4; b++) {
+          const swing = beatDur * 0.56;
+          audioEvents.push({ type: 'hat', time: barStart + b * beatDur, accent: false });
+          if (!isIntro) audioEvents.push({ type: 'hat', time: barStart + b * beatDur + swing, accent: false });
+        }
+      } else if (song.kind === 'bhangra') {
+        // Bhangra Rush: authentic driving Dhol chaal groove + punchy bounce kick on drops
+        if (!isIntro) {
+          // Dhol pattern: Dhin - na - | Dhin - ta -
+          audioEvents.push({ type: 'bayan', time: barStart, bent: true });
+          audioEvents.push({ type: 'dayan', time: barStart, pitch: 300 });
+          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 0.75, pitch: 355 });
+          audioEvents.push({ type: 'bayan', time: barStart + beatDur * 1, bent: false });
+          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 1.5, pitch: 340 });
+          audioEvents.push({ type: 'bayan', time: barStart + beatDur * 2, bent: true });
+          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 2, pitch: 300 });
+          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 2.75, pitch: 360 });
+          audioEvents.push({ type: 'bayan', time: barStart + beatDur * 3, bent: false });
+          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 3.25, pitch: 330 });
+          audioEvents.push({ type: 'dayan', time: barStart + beatDur * 3.5, pitch: 360 });
+        }
+        if (isDrop || isVerse) {
           audioEvents.push({ type: 'kick', time: barStart, strong: true });
           audioEvents.push({ type: 'kick', time: barStart + beatDur * 2, strong: true });
-          if (song.kind === 'club') {
+          if (isDrop) {
             audioEvents.push({ type: 'kick', time: barStart + beatDur, strong: false });
             audioEvents.push({ type: 'kick', time: barStart + beatDur * 3, strong: false });
           }
           audioEvents.push({ type: 'clap', time: barStart + beatDur });
           audioEvents.push({ type: 'clap', time: barStart + beatDur * 3 });
         }
-        if (!isIntro) {
-          for (let b = 0; b < 4; b++) audioEvents.push({ type: 'hat', time: barStart + (b + 0.5) * beatDur, accent: isDrop });
-        }
-      }
-
-      // Gentle off-beat harmonic arpeggio sparkle during drops
-      if (isDrop) {
-        audioEvents.push({ type: 'celesta', time: barStart + beatDur * 0.5, midi: chord[0] + 12, vol: 0.06, pan: -0.3 });
-        audioEvents.push({ type: 'celesta', time: barStart + beatDur * 1.5, midi: chord[2] + 12, vol: 0.06, pan: 0.3 });
-        audioEvents.push({ type: 'celesta', time: barStart + beatDur * 2.5, midi: chord[1] + 12, vol: 0.06, pan: -0.25 });
-        audioEvents.push({ type: 'celesta', time: barStart + beatDur * 3.5, midi: chord[3] + 12, vol: 0.06, pan: 0.25 });
-      }
-
-      // Playable 3D tiles + expressive melody phrasing (skips 0 = real musical rests!)
-      const beats = track.density === 'chill' ? [0, 2] : [0, 1, 2, 3];
-      for (let i = 0; i < beats.length; i++) {
-        const t = barStart + beats[i] * beatDur;
-        const lane = pathPattern[(tid - 1) % pathPattern.length];
-        const chordTone = chord[i % chord.length];
-        tiles.push({ id: tid, lane, laneX: LANE_X[lane], time: t, colorIdx: (tid - 1) % 4, chordMidi: chordTone, resolved: false, hit: false, missed: false, dip: 0 });
-
-        const midi = song.mel[mIdx % song.mel.length];
-        if (midi > 0) {
-          if (song.kind === 'holiday') {
-            audioEvents.push({ type: 'celesta', time: t, midi, vol: 0.22, pan: (lane - 1.5) * 0.14 });
-            if (isDrop) audioEvents.push({ type: 'pluck', time: t, midi: midi - 12, vol: 0.11, pan: -(lane - 1.5) * 0.12 });
-          } else if (song.kind === 'tropical') {
-            audioEvents.push({ type: 'pluck', time: t, midi, vol: 0.21, pan: (lane - 1.5) * 0.14 });
-            if (isDrop) audioEvents.push({ type: 'celesta', time: t, midi: midi + 12, vol: 0.075, pan: 0.18 });
-          } else if (song.kind === 'flute') {
-            audioEvents.push({ type: 'flute', time: t, midi, dur: beatDur * 1.9, vol: 0.2 });
-          } else if (song.kind === 'bollywood') {
-            audioEvents.push({ type: 'santoor', time: t, midi, vol: 0.2, pan: (lane - 1.5) * 0.15 });
-            if (isDrop && i % 2 === 0) audioEvents.push({ type: 'flute', time: t, midi: midi - 12, dur: beatDur * 1.2, vol: 0.1 });
-          } else {
-            audioEvents.push({ type: 'santoor', time: t, midi, vol: 0.19, pan: (lane - 1.5) * 0.16 });
-            if (isDrop) audioEvents.push({ type: 'pluck', time: t, midi: midi - 12, vol: 0.12, pan: -0.18 });
+        if (isBuild) {
+          for (let b = 0; b < 4; b++) {
+            audioEvents.push({ type: 'dayan', time: barStart + b * beatDur, pitch: 320 + b * 22 });
+            audioEvents.push({ type: 'dayan', time: barStart + (b + 0.5) * beatDur, pitch: 350 + b * 22 });
           }
         }
-        tid++; mIdx++;
+        if (!isIntro) {
+          audioEvents.push({ type: 'bass', time: barStart, midi: bassNote, dur: beatDur * 0.65 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 0.75, midi: bassNote + 12, dur: beatDur * 0.28 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 2, midi: bassNote, dur: beatDur * 0.65 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 2.75, midi: bassNote + 7, dur: beatDur * 0.35 });
+          for (let b = 0; b < 4; b++) audioEvents.push({ type: 'hat', time: barStart + (b + 0.5) * beatDur, accent: isDrop });
+        }
+      } else {
+        // Midnight Drop: Festival EDM — sidechain chord stabs, rolling hats, build rolls & huge drops
+        if (isDrop) {
+          audioEvents.push({ type: 'stab', time: barStart + beatDur * 0.5, midi: chord, dur: beatDur * 0.44, vol: 0.095 });
+          audioEvents.push({ type: 'stab', time: barStart + beatDur * 1.5, midi: chord, dur: beatDur * 0.44, vol: 0.095 });
+          audioEvents.push({ type: 'stab', time: barStart + beatDur * 2.5, midi: chord, dur: beatDur * 0.44, vol: 0.095 });
+          audioEvents.push({ type: 'stab', time: barStart + beatDur * 3.5, midi: chord, dur: beatDur * 0.44, vol: 0.095 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 0.5, midi: bassNote, dur: beatDur * 0.44 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 1.5, midi: bassNote, dur: beatDur * 0.44 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 2.5, midi: bassNote, dur: beatDur * 0.44 });
+          audioEvents.push({ type: 'bass', time: barStart + beatDur * 3.5, midi: bassNote + 12, dur: beatDur * 0.42 });
+        } else {
+          audioEvents.push({ type: 'epiano', time: barStart, midi: chord, dur: barDur * 0.85, vol: 0.07 });
+          if (!isIntro) audioEvents.push({ type: 'bass', time: barStart, midi: bassNote, dur: barDur * 0.85 });
+        }
+        for (let b = 0; b < 4; b++) {
+          const bt = barStart + b * beatDur;
+          if (!isIntro && !isOutro && !isBridge && !isBuild) {
+            audioEvents.push({ type: 'kick', time: bt, strong: true });
+            if (b === 1 || b === 3) audioEvents.push({ type: 'clap', time: bt });
+          }
+          if (isBuild) {
+            audioEvents.push({ type: 'kick', time: bt, strong: false });
+            audioEvents.push({ type: 'clap', time: bt + beatDur * 0.5 });
+            if (bar === 7 || bar === 21) {
+              audioEvents.push({ type: 'clap', time: bt + beatDur * 0.25 });
+              audioEvents.push({ type: 'clap', time: bt + beatDur * 0.75 });
+            }
+          }
+          if (isDrop) {
+            audioEvents.push({ type: 'hat', time: bt + beatDur * 0.5, accent: true });
+            audioEvents.push({ type: 'hat', time: bt + beatDur * 0.75, accent: false });
+          } else if (!isIntro) {
+            audioEvents.push({ type: 'hat', time: bt + beatDur * 0.5, accent: false });
+          }
+        }
+      }
+
+      // Exact grid-locked melody across all 8 eighth-notes of the bar
+      for (let e = 0; e < 8; e++) {
+        const midi = song.mel[phraseBar * 8 + e];
+        if (!midi) continue;
+        const t = barStart + e * beatDur * 0.5;
+        const pan = (e % 2 === 0 ? -0.16 : 0.16);
+        if (song.kind === 'funk') {
+          audioEvents.push({ type: 'celesta', time: t, midi, vol: isDrop ? 0.21 : 0.17, pan });
+          if (isDrop) audioEvents.push({ type: 'pluck', time: t, midi: midi - 12, vol: 0.12, pan: -pan });
+        } else if (song.kind === 'synthwave') {
+          audioEvents.push({ type: isDrop ? 'lead' : 'pluck', time: t, midi, dur: beatDur * 0.7, vol: isDrop ? 0.15 : 0.18, pan });
+          if (isDrop && e % 2 === 0) audioEvents.push({ type: 'celesta', time: t, midi: midi + 12, vol: 0.055, pan: -pan });
+        } else if (song.kind === 'lofi') {
+          audioEvents.push({ type: 'flute', time: t, midi, dur: beatDur * 1.45, vol: isBridge ? 0.21 : 0.17 });
+          if (isDrop && e % 2 === 0) audioEvents.push({ type: 'santoor', time: t, midi: midi - 12, vol: 0.09, pan });
+        } else if (song.kind === 'bhangra') {
+          audioEvents.push({ type: 'santoor', time: t, midi, vol: isDrop ? 0.2 : 0.17, pan });
+          if (isDrop && e % 2 === 0) audioEvents.push({ type: 'lead', time: t, midi: midi - 12, dur: beatDur * 0.45, vol: 0.09, pan: -pan });
+        } else {
+          audioEvents.push({ type: isDrop ? 'lead' : 'pluck', time: t, midi, dur: beatDur * 0.62, vol: isDrop ? 0.16 : 0.17, pan });
+          if (isDrop && e % 2 === 0) audioEvents.push({ type: 'santoor', time: t, midi: midi - 12, vol: 0.1, pan: -pan });
+        }
+      }
+
+      // Playable 3D tiles — song-specific choreography + fun half-beat groove steps on big drops
+      let tileBeats;
+      if (track.density === 'chill' && !isDrop) tileBeats = [0, 2];
+      else if (track.density === 'blitz' && isDrop && (bar % 2 === 1)) tileBeats = [0, 1, 2, 2.5, 3];
+      else if (song.kind === 'bhangra' && isDrop && (bar % 4 === 3)) tileBeats = [0, 1, 2, 2.75, 3];
+      else tileBeats = [0, 1, 2, 3];
+
+      for (let i = 0; i < tileBeats.length; i++) {
+        const beatPos = tileBeats[i];
+        const t = barStart + beatPos * beatDur;
+        const lane = song.lanes[(tid - 1) % song.lanes.length];
+        const chordTone = chord[i % chord.length];
+        tiles.push({
+          id: tid,
+          lane,
+          laneX: LANE_X[lane],
+          time: t,
+          colorIdx: (tid - 1) % 4,
+          chordMidi: chordTone,
+          resolved: false,
+          hit: false,
+          missed: false,
+          dip: 0,
+        });
+        tid++;
       }
     }
 
@@ -922,8 +1272,8 @@
      ======================================================================== */
   const Engine = {
     state: 'TITLE',
-    selectedTrackId: 'starlight',
-    boardTrackId: 'starlight',
+    selectedTrackId: 'frostwave',
+    boardTrackId: 'frostwave',
     track: null, chart: null,
     canvas: null, ctx: null,
     width: 1000, height: 700,
@@ -943,6 +1293,10 @@
     popups: [],
     milestoneText: '',
     milestoneLife: 0,
+    missFlash: 0,
+    missShake: 0,
+    lastTouchLane: -1,
+    outTimer: null,
     hopImpact: 0,
     camShake: 0,
     beatZoom: 0,
@@ -1033,19 +1387,21 @@
       this.score = 0; this.combo = 0; this.maxCombo = 0; this.fever = false;
       this.counts = { perfect: 0, great: 0, good: 0, miss: 0 };
       this.orbTrail = []; this.beams = []; this.ripples = []; this.particles = []; this.embers = []; this.popups = [];
-      this.orbTint = null; this.milestoneLife = 0; this.hopImpact = 0; this.camShake = 0; this.beatZoom = 0; this.comboPop = 0;
+      this.orbTint = null; this.milestoneLife = 0; this.missFlash = 0; this.missShake = 0; this.lastTouchLane = -1;
+      this.hopImpact = 0; this.camShake = 0; this.beatZoom = 0; this.comboPop = 0;
       this.nextAudioIdx = 0; this.songTime = 0;
       if (this.chart && this.chart.tiles.length > 0) {
         this.activeLane = this.chart.tiles[0].lane;
         this.orbX = LANE_X[this.activeLane]; this.targetX = this.orbX;
       }
       UI.resetHudCache();
-      UI.updateHud(0, 0, 1, 0, false);
+      UI.updateHud(0, 0, 1, 0, false, CONFIG.maxMisses);
     },
 
     startTrack(trackId) {
       AudioEngine.stopBuffer();
       if (this.countdownTimer) { clearTimeout(this.countdownTimer); this.countdownTimer = null; }
+      if (this.outTimer) { clearTimeout(this.outTimer); this.outTimer = null; }
       AudioEngine.init();
       this.selectedTrackId = trackId || this.selectedTrackId;
       this.track = getTrackById(this.selectedTrackId);
@@ -1116,6 +1472,7 @@
     quitToMenu() {
       AudioEngine.stopBuffer();
       if (this.countdownTimer) { clearTimeout(this.countdownTimer); this.countdownTimer = null; }
+      if (this.outTimer) { clearTimeout(this.outTimer); this.outTimer = null; }
       this.state = 'TITLE';
       document.getElementById('countdown-overlay').classList.add('hidden');
       UI.hidePauseModal(); UI.renderTrackGrid(); UI.showScreen('title');
@@ -1171,6 +1528,9 @@
           else if (ev.type === 'bayan') AudioEngine.playTablaBayan(st, ev.bent);
           else if (ev.type === 'dayan') AudioEngine.playTablaDayan(st, ev.pitch);
           else if (ev.type === 'santoor') AudioEngine.playSantoor(st, ev.midi, ev.vol, ev.pan);
+          else if (ev.type === 'lead') AudioEngine.playLead(st, ev.midi, ev.dur, ev.vol, ev.pan);
+          else if (ev.type === 'stab') AudioEngine.playStab(st, ev.midi, ev.dur, ev.vol);
+          else if (ev.type === 'riser') AudioEngine.playRiser(st, ev.dur, ev.vol);
         }
         this.nextAudioIdx++;
       }
@@ -1207,7 +1567,7 @@
       // Butter-smooth exponential damping for orb steering
       this.orbX += (this.targetX - this.orbX) * (1 - Math.exp(-32 * dt));
 
-      const theme = THEMES[activeThemeId] || THEMES.aurora;
+      const theme = THEMES[activeThemeId] || THEMES.neon;
       for (let i = 0; i < this.chart.tiles.length; i++) {
         const tile = this.chart.tiles[i];
         if (tile.dip > 0) tile.dip = Math.max(0, tile.dip - dt * 5.8);
@@ -1218,7 +1578,7 @@
           const pos = this.project(tile.laneX, 0);
           const tc = theme.tiles[tile.colorIdx];
 
-          if (dist <= 0.44) {
+          if (dist <= 0.28) {
             tile.hit = true;
             tile.dip = 1;
             this.hopImpact = 1;
@@ -1226,8 +1586,8 @@
             this.orbTint = tc.top;
 
             let q = 'good', col = '#e3f4f8';
-            if (dist <= 0.16) { q = 'perfect'; col = '#f3c864'; }
-            else if (dist <= 0.30) { q = 'great'; col = '#5ed4cf'; }
+            if (dist <= 0.13) { q = 'perfect'; col = '#f3c864'; }
+            else if (dist <= 0.21) { q = 'great'; col = '#5ed4cf'; }
 
             this.counts[q]++;
             this.combo++;
@@ -1235,23 +1595,42 @@
             if (this.combo > this.maxCombo) this.maxCombo = this.combo;
             this.fever = this.combo >= CONFIG.feverThreshold;
             this.score += CONFIG.points[q] * this.getMultiplier();
-            if (q === 'perfect') this.camShake = Math.max(this.camShake, 2.4);
-            if (navigator.vibrate) try { navigator.vibrate(q === 'perfect' ? 10 : 6); } catch (e) {}
+            if (q === 'perfect') this.camShake = Math.max(this.camShake, 2.8);
+            if (navigator.vibrate) try { navigator.vibrate(q === 'perfect' ? 14 : 8); } catch (e) {}
 
-            AudioEngine.playBounce(q, this.chart.isCustom ? null : tile.chordMidi);
+            AudioEngine.playBounce(q, this.chart.isCustom ? null : tile.chordMidi, this.combo);
             this.beams.push({ laneX: tile.laneX, color: tc.glow, life: 1 });
             this.ripples.push({ laneX: tile.laneX, z: 0, color: col, life: 1, mega: false });
             if (q === 'perfect') this.ripples.push({ laneX: tile.laneX, z: 0, color: tc.top, life: 0.78, mega: false });
             this.spawnSparks(pos.x, pos.y - 6, tc.top, q === 'perfect' ? 14 : 8);
-            this.popups.push({ x: pos.x, y: pos.y - 48, text: q === 'perfect' ? 'PERFECT' : q.toUpperCase(), color: col, life: 1 });
+            this.popups.push({ x: pos.x, y: pos.y - 50, text: q === 'perfect' ? 'PERFECT' : q.toUpperCase(), color: col, life: 1, big: q === 'perfect' });
             this.triggerMilestone(this.combo);
           } else {
             tile.missed = true;
             this.counts.miss++;
             this.combo = 0;
             this.fever = false;
+            this.missFlash = 1;
+            this.missShake = 8;
+            this.orbTint = '#ff4d5a';
+            const orbPos = this.project(this.orbX, 0);
             AudioEngine.playMiss();
-            this.popups.push({ x: pos.x, y: pos.y - 26, text: 'MISS', color: '#ff7b82', life: 1 });
+            if (navigator.vibrate) try { navigator.vibrate([22, 28, 22]); } catch (e) {}
+            const livesLeft = Math.max(0, CONFIG.maxMisses - this.counts.miss);
+            if (livesLeft <= 0) {
+              AudioEngine.stopBuffer();
+              AudioEngine.playGameOver();
+              if (navigator.vibrate) try { navigator.vibrate([60, 40, 90]); } catch (e) {}
+              this.popups.push({ x: orbPos.x, y: orbPos.y - 58, text: 'OUT!', color: '#ff5c67', life: 1.4, big: true });
+              UI.updateHud(this.score, 0, this.getMultiplier(), Math.min(100, Math.max(0, (this.songTime / this.chart.totalDuration) * 100)), false, 0);
+              this.state = 'OUT';
+              this.outTimer = setTimeout(() => {
+                this.outTimer = null;
+                if (this.state === 'OUT') this.finishTrack(true);
+              }, 460);
+              return;
+            }
+            this.popups.push({ x: orbPos.x, y: orbPos.y - 52, text: 'WRONG! (' + livesLeft + ' left)', color: '#ff5c67', life: 1, big: true });
           }
         }
       }
@@ -1268,6 +1647,8 @@
 
       this.hopImpact = Math.max(0, this.hopImpact - dt * 5.8);
       this.camShake = Math.max(0, this.camShake - dt * 16);
+      this.missShake = Math.max(0, this.missShake - dt * 28);
+      this.missFlash = Math.max(0, this.missFlash - dt * 2.6);
       this.beatZoom = Math.max(0, this.beatZoom - dt * 6.5);
       this.comboPop = Math.max(0, this.comboPop - dt * 5);
       this.milestoneLife = Math.max(0, this.milestoneLife - dt * 0.72);
@@ -1297,8 +1678,8 @@
       }
       for (let i = this.popups.length - 1; i >= 0; i--) { this.popups[i].y -= dt * 42; this.popups[i].life -= dt * 1.85; if (this.popups[i].life <= 0) this.popups.splice(i, 1); }
 
-      UI.updateHud(this.score, this.combo, this.getMultiplier(), Math.min(100, Math.max(0, (this.songTime / this.chart.totalDuration) * 100)), this.fever);
-      if (this.songTime >= this.chart.totalDuration) this.finishTrack();
+      UI.updateHud(this.score, this.combo, this.getMultiplier(), Math.min(100, Math.max(0, (this.songTime / this.chart.totalDuration) * 100)), this.fever, Math.max(0, CONFIG.maxMisses - this.counts.miss));
+      if (this.songTime >= this.chart.totalDuration) this.finishTrack(false);
     },
 
     computeHopHeight() {
@@ -1318,22 +1699,34 @@
       return 4 * u * (1 - u) * Math.min(112, Math.max(64, this.height * 0.145));
     },
 
-    finishTrack() {
+    finishTrack(isOut) {
       AudioEngine.stopBuffer();
+      if (this.outTimer) { clearTimeout(this.outTimer); this.outTimer = null; }
       this.state = 'RESULTS';
       const acc = this.getAccuracy();
       const rank = this.getRank(acc);
       const prevBest = Storage.getBest(this.track.id);
-      this.isNewBest = !prevBest || this.score > prevBest.score;
+      this.isNewBest = !isOut && (!prevBest || this.score > prevBest.score);
+      const pctDone = this.chart ? Math.min(100, Math.round((this.songTime / this.chart.totalDuration) * 100)) : 0;
       this.lastResult = {
-        trackId: this.track.id, trackName: this.track.name, score: this.score, accuracy: acc, maxCombo: this.maxCombo,
-        rank: rank.grade, rankTitle: rank.title, counts: Object.assign({}, this.counts),
-        rewardCode: acc >= 80 && this.track.rewardCode ? this.track.rewardCode : null,
-        rewardDesc: acc >= 80 && this.track.rewardDesc ? this.track.rewardDesc : null,
+        trackId: this.track.id,
+        trackName: this.track.name,
+        score: this.score,
+        accuracy: acc,
+        maxCombo: this.maxCombo,
+        rank: isOut ? 'OUT' : rank.grade,
+        rankTitle: isOut ? 'Out! (3 Misses)' : rank.title,
+        isOut: Boolean(isOut),
+        pctDone,
+        counts: Object.assign({}, this.counts),
+        rewardCode: !isOut && acc >= 80 && this.track.rewardCode ? this.track.rewardCode : null,
+        rewardDesc: !isOut && acc >= 80 && this.track.rewardDesc ? this.track.rewardDesc : null,
         saved: false,
       };
-      AudioEngine.playVictoryFanfare();
-      if (acc >= 80) Ambient.burstConfetti();
+      if (!isOut) {
+        AudioEngine.playVictoryFanfare();
+        if (acc >= 80) Ambient.burstConfetti();
+      }
       UI.showResults(this.lastResult, this.isNewBest);
       UI.showScreen('results');
     },
@@ -1346,7 +1739,7 @@
       const bL = this.project(tile.laneX - hw, z + hz);
       const bR = this.project(tile.laneX + hw, z + hz);
 
-      const alpha = z > 5.4 ? Math.max(0, 1 - (z - 5.4) / 2.2) : (tile.missed ? 0.4 : 1);
+      const alpha = z > 8.2 ? Math.max(0, 1 - (z - 8.2) / 2.6) : (tile.missed ? 0.35 : 1);
       if (alpha <= 0.02) return;
       const tF = th * fL.p, tB = th * bL.p, dF = dip * fL.p, dB = dip * bL.p;
 
@@ -1397,26 +1790,39 @@
 
     drawScenery(ctx, w, h, theme) {
       const hy = this.horizonY;
-      // Quiet crescent moon off-center for balanced composition
-      const mx = w * 0.78, my = hy * 0.44, mr = Math.max(14, Math.min(26, w * 0.022));
+      // Radiant halo sun / moon centered slightly off-axis for depth
+      const mx = this.centerX, my = hy - 4, mr = Math.max(24, Math.min(48, w * 0.042)) * (1 + this.beatZoom * 0.08);
       ctx.save();
+      ctx.fillStyle = theme.moonHalo || theme.auroraColor;
+      ctx.globalAlpha = 0.55 + this.beatZoom * 0.28;
+      ctx.beginPath(); ctx.arc(mx, my, mr * 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.72 + this.beatZoom * 0.2;
+      ctx.beginPath(); ctx.arc(mx, my, mr * 1.42, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.96;
       ctx.fillStyle = theme.moon;
       ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = theme.skyTop;
-      ctx.beginPath(); ctx.arc(mx + mr * 0.36, my - mr * 0.14, mr * 0.86, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // Delicate slow aurora ribbon behind the mountains
+      // Dual flowing glowing sky ribbons that pulse with the beat
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(0, hy * 0.72);
       for (let x = 0; x <= w; x += Math.max(40, w / 16)) {
-        const wave = Math.sin(x * 0.0045 + this.demoTime * 0.55) * 20 + Math.cos(x * 0.008 - this.demoTime * 0.35) * 10;
-        ctx.lineTo(x, hy * 0.62 + wave);
+        const wave = Math.sin(x * 0.0045 + this.demoTime * 0.7) * (20 + this.beatZoom * 10) + Math.cos(x * 0.008 - this.demoTime * 0.45) * 10;
+        ctx.lineTo(x, hy * 0.56 + wave);
       }
       ctx.lineTo(w, hy + 18); ctx.lineTo(0, hy + 18); ctx.closePath();
+      ctx.globalAlpha = 0.85 + this.beatZoom * 0.15;
       ctx.fillStyle = theme.auroraColor; ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, hy * 0.84);
+      for (let x = 0; x <= w; x += Math.max(40, w / 16)) {
+        const wave = Math.cos(x * 0.0052 - this.demoTime * 0.6) * (16 + this.beatZoom * 8) + Math.sin(x * 0.009 + this.demoTime * 0.4) * 8;
+        ctx.lineTo(x, hy * 0.72 + wave);
+      }
+      ctx.lineTo(w, hy + 20); ctx.lineTo(0, hy + 20); ctx.closePath();
+      ctx.fillStyle = theme.auroraColor2 || theme.auroraColor; ctx.fill();
       ctx.restore();
 
       // Far mountain ridge
@@ -1445,7 +1851,7 @@
         const tr = this.trees[i];
         if (tr.z < -0.6 || tr.z > CONFIG.maxZ) continue;
         const pos = this.project(tr.side * tr.offset, tr.z);
-        const alpha = tr.z > 5.0 ? Math.max(0, 1 - (tr.z - 5.0) / 2.6) : 0.92;
+        const alpha = tr.z > 8.0 ? Math.max(0, 1 - (tr.z - 8.0) / 2.8) : 0.92;
         if (alpha <= 0.02) continue;
         const th = 72 * tr.scale * pos.p;
         const tw = 24 * tr.scale * pos.p;
@@ -1467,11 +1873,15 @@
 
     render() {
       const ctx = this.ctx, w = this.width, h = this.height;
-      const theme = THEMES[activeThemeId] || THEMES.aurora;
+      const theme = THEMES[activeThemeId] || THEMES.neon;
       const isMenu = this.state === 'TITLE' || this.state === 'RESULTS' || this.state === 'BOARD';
 
       ctx.save();
-      if (this.camShake > 0.1 && !isMenu) ctx.translate(0, (Math.random() - 0.5) * this.camShake);
+      if (!isMenu && (this.camShake > 0.1 || this.missShake > 0.1)) {
+        const dx = this.missShake > 0.1 ? (Math.random() - 0.5) * this.missShake * 1.4 : 0;
+        const dy = this.camShake > 0.1 ? (Math.random() - 0.5) * this.camShake : 0;
+        ctx.translate(dx, dy);
+      }
 
       // Cached sky gradient (zero per-frame allocation)
       this.ensureSkyCache(ctx, w, h, theme);
@@ -1526,6 +1936,16 @@
         ctx.restore();
       }
 
+      // Glossy translucent runway deck so lanes & tiles pop dramatically
+      const dfL = this.project(-1, CONFIG.maxZ), dfR = this.project(1, CONFIG.maxZ);
+      const dnL = this.project(-1, -1.1), dnR = this.project(1, -1.1);
+      ctx.save();
+      ctx.fillStyle = theme.runwayBg || 'rgba(12, 6, 28, 0.52)';
+      ctx.beginPath();
+      ctx.moveTo(dfL.x, dfL.y); ctx.lineTo(dfR.x, dfR.y); ctx.lineTo(dnR.x, dnR.y); ctx.lineTo(dnL.x, dnL.y);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
       // Subtle active lane guide strip so thumb steering always reads cleanly
       if (!isMenu) {
         let bestLane = 0, bestDist = 99;
@@ -1537,21 +1957,33 @@
         const fL = this.project(x0, CONFIG.maxZ), fR = this.project(x1, CONFIG.maxZ);
         const nL = this.project(x0, -1.1), nR = this.project(x1, -1.1);
         ctx.save();
-        ctx.fillStyle = this.fever ? 'rgba(243, 200, 100, 0.09)' : 'rgba(255, 255, 255, 0.065)';
+        ctx.fillStyle = this.fever ? 'rgba(255, 224, 102, 0.14)' : 'rgba(255, 255, 255, 0.085)';
         ctx.beginPath();
         ctx.moveTo(fL.x, fL.y); ctx.lineTo(fR.x, fR.y); ctx.lineTo(nR.x, nR.y); ctx.lineTo(nL.x, nL.y);
         ctx.closePath(); ctx.fill();
         ctx.restore();
       }
 
-      // Perspective runway lane lines + slightly brighter beat-synced outer rails
+      // Perspective runway lane lines + vivid beat-synced glowing outer rails
       for (let i = 0; i <= 4; i++) {
         const isEdge = i === 0 || i === 4;
         const far = this.project(-1 + i * 0.5, CONFIG.maxZ);
         const near = this.project(-1 + i * 0.5, -1.1);
-        ctx.strokeStyle = isEdge && this.fever && !isMenu ? 'rgba(243, 200, 100, 0.48)' : theme.gridLine;
-        ctx.lineWidth = isEdge ? 1.8 + this.beatZoom * 1.1 : 1;
-        ctx.beginPath(); ctx.moveTo(far.x, far.y); ctx.lineTo(near.x, near.y); ctx.stroke();
+        if (isEdge) {
+          ctx.save();
+          ctx.strokeStyle = this.fever && !isMenu ? 'rgba(255, 224, 102, 0.5)' : (theme.railGlow || theme.gridLine);
+          ctx.lineWidth = 6.5 + this.beatZoom * 3.5;
+          ctx.beginPath(); ctx.moveTo(far.x, far.y); ctx.lineTo(near.x, near.y); ctx.stroke();
+          ctx.strokeStyle = this.fever && !isMenu ? '#ffe45e' : '#ffffff';
+          ctx.globalAlpha = 0.72 + this.beatZoom * 0.25;
+          ctx.lineWidth = 2 + this.beatZoom * 0.8;
+          ctx.beginPath(); ctx.moveTo(far.x, far.y); ctx.lineTo(near.x, near.y); ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.strokeStyle = theme.gridLine;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(far.x, far.y); ctx.lineTo(near.x, near.y); ctx.stroke();
+        }
       }
 
       // Scrolling beat lines
@@ -1565,7 +1997,7 @@
         const z = (b * beatDur - tNow) * zSpeed;
         if (z < -0.8 || z > CONFIG.maxZ) continue;
         const pL = this.project(-1, z), pR = this.project(1, z);
-        ctx.globalAlpha = z > 5.4 ? Math.max(0, 1 - (z - 5.4) / 2.2) * 0.42 : 0.28;
+        ctx.globalAlpha = z > 8.2 ? Math.max(0, 1 - (z - 8.2) / 2.6) * 0.42 : 0.28;
         ctx.lineWidth = b % 4 === 0 ? 1.4 : 0.9;
         ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
       }
@@ -1723,9 +2155,22 @@
         for (let i = 0; i < this.popups.length; i++) {
           const pop = this.popups[i];
           ctx.save(); ctx.globalAlpha = Math.max(0, pop.life);
-          ctx.font = '700 13px "Avenir Next", "Segoe UI", system-ui, sans-serif';
-          ctx.textAlign = 'center'; ctx.fillStyle = pop.color;
-          ctx.fillText(pop.text, pop.x, pop.y); ctx.restore();
+          ctx.font = (pop.big ? '800 18px' : '700 13px') + ' "Avenir Next", "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillText(pop.text, pop.x, pop.y + 1.5);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        // Crisp red wrong-lane edge flash when player misses a tile
+        if (this.missFlash > 0.01) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 72, 88, ' + (this.missFlash * 0.55).toFixed(3) + ')';
+          ctx.lineWidth = Math.max(18, w * 0.045);
+          ctx.strokeRect(0, 0, w, h);
+          ctx.restore();
         }
       }
 
@@ -1758,7 +2203,7 @@
     previousScreen: 'title', selectedDensity: 'groove', selectedFile: null,
 
     applyTheme(id) {
-      activeThemeId = THEMES[id] ? id : 'aurora';
+      activeThemeId = THEMES[id] ? id : 'neon';
       document.documentElement.setAttribute('data-theme', activeThemeId);
       Storage.saveTheme(activeThemeId);
       document.querySelectorAll('.theme-swatch').forEach((b) => b.classList.toggle('selected', b.dataset.theme === activeThemeId));
@@ -1805,7 +2250,7 @@
             ev.stopPropagation();
             const idx = customTracks.findIndex((c) => c.id === track.id); if (idx >= 0) customTracks.splice(idx, 1);
             CustomDB.remove(track.id);
-            if (Engine.selectedTrackId === track.id) Engine.selectedTrackId = 'starlight';
+            if (Engine.selectedTrackId === track.id) Engine.selectedTrackId = 'frostwave';
             this.renderTrackGrid();
           });
           meta.appendChild(del);
@@ -1838,20 +2283,22 @@
         : cur.bpm + ' BPM · Ready';
     },
 
-    hudCache: { score: -1, combo: -1, mult: -1, fever: null, pct: -1, els: null },
+    hudCache: { score: -1, combo: -1, mult: -1, fever: null, pct: -1, lives: -1, els: null },
     resetHudCache() {
       this.hudCache.score = -1;
       this.hudCache.combo = -1;
       this.hudCache.mult = -1;
       this.hudCache.fever = null;
       this.hudCache.pct = -1;
+      this.hudCache.lives = -1;
     },
     setTrackHeader(t) { document.getElementById('hud-track-name').textContent = t.name; },
-    updateHud(score, combo, mult, progress, fever) {
+    updateHud(score, combo, mult, progress, fever, lives) {
       const c = this.hudCache;
       if (!c.els) {
         const comboEl = document.getElementById('hud-combo');
         const fillEl = document.getElementById('hud-progress');
+        const livesEl = document.getElementById('hud-lives');
         c.els = {
           score: document.getElementById('hud-score'),
           comboNode: comboEl && comboEl.firstChild && comboEl.firstChild.nodeType === 3 ? comboEl.firstChild : null,
@@ -1860,6 +2307,8 @@
           fill: fillEl,
           wrap: fillEl ? fillEl.parentElement : null,
           fever: document.getElementById('fever-banner'),
+          livesWrap: livesEl,
+          hearts: livesEl ? livesEl.querySelectorAll('.life-heart') : [],
         };
       }
       const els = c.els;
@@ -1891,6 +2340,14 @@
         c.fever = fever;
         if (els.fever) els.fever.classList.toggle('hidden', !fever);
       }
+      const lv = typeof lives === 'number' ? lives : CONFIG.maxMisses;
+      if (lv !== c.lives) {
+        c.lives = lv;
+        if (els.livesWrap) els.livesWrap.setAttribute('aria-label', lv + ' lives left');
+        for (let i = 0; i < els.hearts.length; i++) {
+          els.hearts[i].classList.toggle('lost', i >= lv);
+        }
+      }
     },
     showPauseModal() { document.getElementById('modal-pause').classList.remove('hidden'); },
     hidePauseModal() { document.getElementById('modal-pause').classList.add('hidden'); },
@@ -1903,9 +2360,15 @@
     closeUploadModal() { document.getElementById('modal-upload').classList.add('hidden'); },
 
     showResults(res, isNewBest) {
-      document.getElementById('result-rank').textContent = res.rank;
+      const rankEl = document.getElementById('result-rank');
+      rankEl.textContent = res.rank;
+      if (rankEl.parentElement) rankEl.parentElement.classList.toggle('is-out', Boolean(res.isOut));
       document.getElementById('result-title').textContent = res.rankTitle;
-      document.getElementById('result-track-meta').textContent = res.trackName;
+      document.getElementById('result-track-meta').textContent = res.isOut
+        ? res.trackName + ' · Stopped at ' + (res.pctDone || 0) + '%'
+        : res.trackName;
+      const playAgainBtn = document.getElementById('btn-play-again');
+      if (playAgainBtn) playAgainBtn.textContent = res.isOut ? 'Try again' : 'Play again';
       document.getElementById('result-score').textContent = res.score.toLocaleString();
       document.getElementById('result-acc').textContent = res.accuracy + '%';
       document.getElementById('result-combo').textContent = String(res.maxCombo);
@@ -2094,19 +2557,37 @@
 
       const canvas = document.getElementById('game-canvas');
       let dragging = false;
+      const handleSteer = (clientX, isTap) => {
+        Engine.setTargetByClientX(clientX);
+        if (Engine.state !== 'PLAYING') return;
+        let lane = 0, best = 99;
+        for (let i = 0; i < 4; i++) {
+          const d = Math.abs(Engine.targetX - LANE_X[i]);
+          if (d < best) { best = d; lane = i; }
+        }
+        if (isTap || lane !== Engine.lastTouchLane) {
+          Engine.lastTouchLane = lane;
+          if (isTap) {
+            AudioEngine.playTouchBeat();
+            if (navigator.vibrate) try { navigator.vibrate(5); } catch (err) {}
+          }
+          Engine.ripples.push({ laneX: LANE_X[lane], z: 0, color: 'rgba(255,255,255,0.45)', life: 0.45, mega: false });
+        }
+      };
       canvas.addEventListener('pointerdown', (e) => {
         dragging = true;
+        AudioEngine.init();
         if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
-        Engine.setTargetByClientX(e.clientX);
+        handleSteer(e.clientX, true);
       });
-      canvas.addEventListener('pointermove', (e) => { if (dragging || e.pointerType === 'mouse') Engine.setTargetByClientX(e.clientX); });
+      canvas.addEventListener('pointermove', (e) => { if (dragging || e.pointerType === 'mouse') handleSteer(e.clientX, false); });
       canvas.addEventListener('pointerup', () => { dragging = false; });
       canvas.addEventListener('pointercancel', () => { dragging = false; });
       window.addEventListener('orientationchange', () => setTimeout(() => { Engine.resizeCanvas(); Ambient.resize(); }, 180));
     },
   };
 
-  /* Boot */
+  
   UI.applyTheme(Storage.loadTheme());
   Ambient.init();
   Engine.init();
